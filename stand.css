@@ -1,0 +1,7 @@
+#stand-bar{background:#3f3a34;color:#f6f2ed;font:400 14px/1.4 Manrope,Avenir,Arial,sans-serif;padding:8px max(14px,env(safe-area-inset-left)) 10px;padding-top:max(8px,env(safe-area-inset-top))}
+#stand-bar p{margin:8px 0 0;max-width:680px}#stand-bar .st-row{display:flex;gap:12px;justify-content:space-between;align-items:end;max-width:1100px;margin:0 auto}
+#stand-bar label,#st-time{display:grid;gap:2px;font-size:12px;color:#d9cfc4;text-align:left;margin:0;font-weight:400}#stand-bar label{flex:1;max-width:280px;min-width:0}
+#stand-bar select{margin:0;min-height:40px;padding:6px 10px;border:1px solid #6f675e;border-radius:10px;background-color:#524b43;color:#fff;font-size:16px;width:100%}
+#st-time{border:0;background:none;padding:0;min-height:44px}#st-time b{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid #6f675e;border-radius:10px;font-weight:600;font-size:14px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+#st-panel,#st-status,#st-note{max-width:1100px;margin-inline:auto!important}.st-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.st-btns button{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid #6f675e;background:#524b43;color:#fff;font-size:14px}
+#stand-bar button:focus-visible,#stand-bar select:focus-visible{outline:2px solid #fff;outline-offset:2px}
