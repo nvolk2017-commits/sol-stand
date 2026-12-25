@@ -72,3 +72,12 @@ html.mk #modal .doc-now{margin-top:18px}html.mk body details.history>summary::af
 html.mk body main .solBox>h2,html.mk body main .solBox h2.spaced{font:500 15px/1.5 SolManrope,Arial!important;letter-spacing:0!important}
 html.mk .practiceSOL section.icebox.solBox{padding-top:20px;padding-bottom:20px}
 html.mk #modal .plans .payhead{margin:18px 0 10px;padding:0;background:none;box-shadow:none;border:0}html.mk #modal .plans .payhead h2{margin:0}html.mk #modal .plans .payhint{margin:0 0 14px}
+/* сверка с макетом 25.12 */
+html.mk body #main label.searchSOL{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;margin:0 0 14px}html.mk body #main .searchSOL svg{flex:none}
+html.mk body #main label.mk-check{display:flex;flex-direction:row;align-items:flex-start;gap:12px}
+html.mk body #main .gallery-add{display:grid;place-items:center;padding:0;font-size:24px;line-height:1}
+html.mk body #main h2.help-group{font:600 14px/1.5 SolManrope,Arial;color:#4d1524;text-transform:none;letter-spacing:.01em;margin:22px 0 10px}
+html.mk .mybook .bres span.bstatus{display:inline-flex;align-items:center;padding:3px 0;margin-top:10px;gap:5px;background:none;border:0;box-shadow:none;border-radius:0;color:#7a3441;font-size:12px}html.mk .mybook .bres span.bstatus.paid{color:#42664e}
+html.mk .mybook .bres span.bstatus svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;box-shadow:none;background:none;stroke-width:2}
+html.mk body .practiceSOL .solBox .mk-devices strong,html.mk body #main .mk-devices strong{font:500 14px/1.5 SolManrope,Arial;color:#3b3739;margin:0;letter-spacing:.01em}html.mk .mk-devices li[hidden]{display:none}
+html.mk body #main .solBox:has(.gallery-add,.mk-check,[name="catalogVisible"],.chips,textarea){padding-bottom:16px}html.mk body #main .solBox:has(.mk-check){padding-top:16px}

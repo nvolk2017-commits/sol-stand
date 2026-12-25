@@ -160,9 +160,10 @@ const boxed=staff?'paper-card':'icebox solBox',secret=(name,label,attrs)=>staff?
     if(!box.isConnected)return;
     const when=iso=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:ctx.config.studio.timezone}).format(new Date(iso));
     const others=list.filter(s=>!s.current).length;
-    box.innerHTML=`<ul class="usage-list device-list${staff?'':' mk-devices'}">${list.map(s=>`<li><div class="entry-row"><strong>${esc(s.device)}${s.current?' <span class="badge">это устройство</span>':''}</strong>${s.current?'':`<button class="text-button" type="button" data-session="${esc(s.id)}">Выйти</button>`}</div><div class="small muted">Вход ${esc(when(s.createdAt))} · активность ${esc(when(s.lastSeenAt))}</div></li>`).join('')}</ul>${others?`<button class="secondary" type="button" id="sessions-others">Выйти на всех других устройствах (${others})</button>`:''}`;
+    box.innerHTML=`<ul class="usage-list device-list${staff?'':' mk-devices'}">${[...list].sort((a,b)=>b.current-a.current).map((s,i)=>`<li${!staff&&i>2?' hidden':''}><div class="entry-row"><strong>${esc(s.device)}${s.current?' <span class="badge">это устройство</span>':''}</strong>${s.current?'':`<button class="text-button" type="button" data-session="${esc(s.id)}">Выйти</button>`}</div><div class="small muted">Вход ${esc(when(s.createdAt))} · активность ${esc(when(s.lastSeenAt))}</div></li>`).join('')}</ul>${!staff&&list.length>3?`<button class="text-button" type="button" id="sessions-all">Показать все устройства (${list.length})</button>`:''}${others?`<button class="secondary" type="button" id="sessions-others">Выйти на всех других устройствах (${others})</button>`:''}`;
     const run=async(path,message)=>{try{await api(scoped(path),{method:'POST'});toast(message);renderSessions();}catch(e){toast(e.message);}};
     $$('[data-session]',box).forEach(b=>b.onclick=()=>run(`/sessions/${b.dataset.session}/revoke`,'Устройство отключено.'));
+    $('#sessions-all')?.addEventListener('click',e=>{$$('li[hidden]',box).forEach(x=>x.hidden=false);e.currentTarget.remove();});
     $('#sessions-others')?.addEventListener('click',()=>run('/sessions/revoke-others','Вы вышли на всех других устройствах.'));
   }
   async function renderPush(){
