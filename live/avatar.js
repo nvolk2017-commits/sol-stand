@@ -1,5 +1,6 @@
 import {api,scoped,uploadJpeg} from './api.js';
-import {$,esc,toast,modal,closeModal,errorBox,clearError,avatarHtml} from './ui.js';
+import {medallion} from './maket.js';
+import {$,esc,mk,toast,modal,closeModal,errorBox,clearError,avatarHtml} from './ui.js';
 
 // 12.10.2026: the profile photo of any account — from the gallery or the
 // camera, a preview, a square crop (drag to move, slider or two fingers to
@@ -20,7 +21,7 @@ async function loadImage(file){
 export function openAvatarEditor(ctx,{onChange=()=>{}}={}){
   const user=ctx.session.user;
   const start=()=>{
-    modal('Фото профиля',`<div class="ava-editor"><div class="ava-preview">${avatarHtml(user.avatar,user.name,'ava-xl')}</div>
+    modal('Фото профиля',`<div class="ava-editor"><div class="ava-preview">${mk()?medallion(user.name,user.avatar):avatarHtml(user.avatar,user.name,'ava-xl')}</div>
       <div class="ava-actions"><label class="button primary file-button">Выбрать из галереи<input type="file" accept="image/*" id="ava-pick" hidden></label>
       <label class="button secondary file-button">Сделать фото<input type="file" accept="image/*" capture="user" id="ava-camera" hidden></label>
       ${user.avatar?'<button type="button" class="text-button danger-text" id="ava-remove">Удалить фото</button>':''}</div><div id="ava-error" class="error" hidden></div></div>`);

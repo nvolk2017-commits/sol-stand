@@ -1,5 +1,6 @@
 import {api,scoped} from './api.js';
-import {$,$$,esc,key,time,fullDate,dateKey,option,toast,modal,closeModal,errorBox,clearError,linkifyBooking,avatarHtml,backButton,money,plural} from './ui.js';
+import {$,$$,esc,key,time,fullDate,dateKey,option,toast,modal,closeModal,errorBox,clearError,linkifyBooking,avatarHtml,backButton,money,plural,tidy} from './ui.js';
+import {back,arrow,nothing,dockIcon,loading} from './maket.js';
 
 // 12.10.2026: chats as in a messenger. «Чаты» lists the studio chat (pinned
 // first for a trainer) and personal chats with clients, newest first; a chat
@@ -9,12 +10,15 @@ export function createCommunication(ctx) {
   let threads=[],threadsLoaded=false,notifications=[],unread=0,host=null,pollPromise=null;
   const zone=ctx.config.studio.timezone,userId=ctx.session.user.id;
   const staff=()=>Boolean(ctx.config.capabilities?.manageAll);
+  // ТЗ 25.12.2026: у тренера чат и уведомления — в разметке макета.
+  const mk=!ctx.clientMode&&!staff();
   const drafts=new Map(),sending=new Map();
   let screen=null; // the open conversation: {id,root,messages,cursor,lastRead,sig}
 
   // ---- How a chat looks from this account ----
   // ТЗ 15.11.2026: the studio chat wears the SÕL app icon, in a circle.
   const STUDIO_AVA='<span class="ava ava-studio" aria-hidden="true"><img src="/sol-stand/icons/icon-192.png" alt=""></span>';
+  const face=t=>t.kind==='studio'?'<img class="avatarSOL" src="/sol-stand/assets/maket/chat-studio.svg" alt="">':t.clientAvatar?`<img class="avatarSOL" src="${esc(t.clientAvatar)}" alt="">`:`<span class="avatarSOL icebox">${esc((t.clientName||'S')[0])}</span>`;
   const title=t=>t.kind==='studio-client'?(staff()?`${t.clientName} · клиент`:'Студия SÕL'):t.kind==='client'?(t.clientId===userId?t.trainerName:t.clientName):staff()?`${t.trainerName}${t.trainerPhone4?` · ${t.trainerPhone4}`:''}`:'Студия SÕL';
   const ava=(t,cls='')=>t.kind==='studio-client'?(staff()?avatarHtml(t.clientAvatar,t.clientName,cls):STUDIO_AVA):t.kind==='client'?(t.clientId===userId?avatarHtml(t.trainerAvatar,t.trainerName,cls):avatarHtml(t.clientAvatar,t.clientName,cls)):staff()?avatarHtml(t.trainerAvatar,t.trainerName,cls):STUDIO_AVA;
   const stamp=iso=>{if(!iso)return '';const d=dateKey(iso,zone),today=dateKey(new Date().toISOString(),zone),yesterday=dateKey(new Date(Date.now()-864e5).toISOString(),zone);
@@ -55,7 +59,8 @@ export function createCommunication(ctx) {
   // ---- «Чаты» ----
   function mount(container){
     host=container;screen=null;
-    container.innerHTML=`<section class="page-heading chats-heading"><div><h1>Чаты</h1></div>${staff()?'<button type="button" class="secondary small-button" id="new-chat">Написать тренеру</button>':''}</section>
+    if(mk)container.innerHTML=`<div class="flow"><h1>Чаты</h1><label class="icebox searchSOL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input aria-label="Поиск" type="search" id="chat-search" placeholder="Поиск" autocomplete="off" enterkeyhint="search"></label><div id="chat-error" class="error" hidden></div><div id="chat-list" aria-live="polite">${loading()}</div></div>`;
+    else container.innerHTML=`<section class="page-heading chats-heading"><div><h1>Чаты</h1></div>${staff()?'<button type="button" class="secondary small-button" id="new-chat">Написать тренеру</button>':''}</section>
       <label class="search-field"><span class="sr-only">Поиск</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="chat-search" placeholder="${staff()?'Поиск по имени или телефону':'Поиск'}" autocomplete="off" enterkeyhint="search"></label>
       <div id="chat-error" class="error" hidden></div><div id="chat-list" class="list-card chat-list" aria-live="polite"><p class="muted list-empty">Загружаем…</p></div>`;
     $('#chat-search').oninput=()=>renderList(true);
@@ -80,8 +85,10 @@ export function createCommunication(ctx) {
     if(q)rows=rows.filter(t=>title(t).toLowerCase().includes(q)||(t.lastMessage?.body||'').toLowerCase().includes(q));
     const sig=JSON.stringify([rows,q,threadsLoaded]);if(!force&&sig===listSig)return;listSig=sig;
     if(!threadsLoaded&&!rows.length){list.innerHTML='<p class="muted list-empty">Загружаем…</p>';return;}
-    list.innerHTML=rows.length?rows.map(t=>{const m=t.lastMessage,mine=m&&m.senderId===userId;
-      return `<button type="button" class="chat-row${t.unreadCount?' unread':''}" data-open="${esc(t.id)}"${t.placeholder?' data-studio="1"':''}>${ava(t)}<span class="chat-row-text"><span class="chat-row-top"><strong>${esc(title(t))}</strong><time>${esc(stamp(m?.createdAt))}</time></span><span class="chat-row-bottom"><span class="chat-last">${m?`${mine?'Вы: ':staff()&&m&&m.senderId&&m.senderId!==(t.kind==='studio-client'?t.clientId:t.trainerId)&&m.senderName?`${m.senderName.split(/\s+/)[0]}: `:''}${esc(m.body)}`:t.kind==='studio'&&!staff()?'Вопросы по бронированиям и оплатам':'Начните разговор'}</span>${t.unreadCount?`<span class="counter">${t.unreadCount}</span>`:''}</span></span></button>`;}).join('')
+    if(mk)list.innerHTML=rows.length?`<div class="icebox chatsSOL">${rows.map(t=>{const m=t.lastMessage;
+      return `<button type="button" data-open="${esc(t.id)}"${t.placeholder?' data-studio="1"':''}>${face(t)}<span><b>${esc(title(t))}</b><small>${m?`${m.senderId===userId?'Вы: ':''}${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}`:t.kind==='studio'?'Вопросы по бронированиям и оплатам':'Начните разговор'}</small></span><span class="stampSOL">${esc(stamp(m?.createdAt))}${t.unreadCount?`<i>${t.unreadCount}</i>`:''}</span></button>`;}).join('')}</div>`:nothing(q?'Ничего не найдено':'Чатов пока нет',q?'Попробуйте другое имя.':'Чат с клиентом открывается из его карточки в разделе «Клиенты».','',dockIcon('chat'));
+    else list.innerHTML=rows.length?rows.map(t=>{const m=t.lastMessage,mine=m&&m.senderId===userId;
+      return `<button type="button" class="chat-row${t.unreadCount?' unread':''}" data-open="${esc(t.id)}"${t.placeholder?' data-studio="1"':''}>${ava(t)}<span class="chat-row-text"><span class="chat-row-top"><strong>${esc(title(t))}</strong><time>${esc(stamp(m?.createdAt))}</time></span><span class="chat-row-bottom"><span class="chat-last">${m?`${mine?'Вы: ':staff()&&m&&m.senderId&&m.senderId!==(t.kind==='studio-client'?t.clientId:t.trainerId)&&m.senderName?`${m.senderName.split(/\s+/)[0]}: `:''}${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}`:t.kind==='studio'&&!staff()?'Вопросы по бронированиям и оплатам':'Начните разговор'}</span>${t.unreadCount?`<span class="counter">${t.unreadCount}</span>`:''}</span></span></button>`;}).join('')
       :`<div class="empty-state small-empty"><h2>${q?'Ничего не найдено':'Чатов пока нет'}</h2><p class="muted">${q?'Попробуйте другое имя.':ctx.clientMode?'Напишите своему тренеру из раздела «Тренеры».':staff()?'Нажмите «Написать тренеру», чтобы начать переписку.':'Чат с клиентом открывается из его карточки: «Мои клиенты» → клиент → «Написать».'}</p></div>`;
     $$('[data-open]',list).forEach(b=>b.onclick=()=>{if(b.dataset.studio)start(ctx.session.user.id);else location.hash=`#/chat/${b.dataset.open}`;});
   }
@@ -95,10 +102,11 @@ export function createCommunication(ctx) {
     const t=threads.find(x=>x.id===id);
     if(!t){container.innerHTML=`<div class="empty-state"><h1>Чат недоступен</h1><p class="muted">Переписка не найдена или у вас больше нет к ней доступа.</p><a class="button primary" href="#/messages">Все чаты</a></div>`;return;}
     document.documentElement.classList.add('in-chat');
-    container.innerHTML=`<section class="chat-screen" aria-label="Переписка: ${esc(title(t))}"><header class="chat-top">${backButton('messages')}${ava(t,'ava-sm')}<h1 class="chat-title">${esc(title(t))}</h1>${staff()&&t.kind==='studio'?`<a class="button secondary small-button chat-card-link" href="#/trainers/${esc(t.trainerId)}">Карточка</a>`:''}</header>
+    if(mk)container.innerHTML=`<div class="flow"><section class="threadSOL chat-mk" aria-label="Переписка: ${esc(title(t))}"><div class="rh"><button type="button" class="arr" data-back="messages" aria-label="Назад">${arrow(true)}</button>${face(t)}<b>${esc(title(t))}</b></div><div class="dialogSOL" id="chat-scroll" tabindex="0"><button type="button" class="solLink" id="older" hidden>Показать ранее</button><div id="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div></div><div id="chat-send-error-box"></div><form class="icebox composerSOL" id="chat-form"><textarea id="chat-body" name="body" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Сообщение…" enterkeyhint="send" required></textarea><button type="submit" class="primarySOL send-btn" aria-label="Отправить">→</button><div id="chat-send-error" class="error" hidden></div></form></section></div>`;
+    else container.innerHTML=`<section class="chat-screen" aria-label="Переписка: ${esc(title(t))}"><header class="chat-top">${backButton('messages')}${ava(t,'ava-sm')}<h1 class="chat-title">${esc(title(t))}</h1>${staff()&&t.kind==='studio'?`<a class="button secondary small-button chat-card-link" href="#/trainers/${esc(t.trainerId)}">Карточка</a>`:''}</header>
       <div class="chat-scroll" id="chat-scroll" tabindex="0"><button type="button" class="text-button older" id="older" hidden>Показать ранее</button><div id="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div></div>
       <form class="chat-input" id="chat-form"><label class="sr-only" for="chat-body">Сообщение</label><textarea id="chat-body" name="body" rows="1" maxlength="4000" placeholder="Сообщение..." enterkeyhint="send" required></textarea><button type="submit" class="send-btn" aria-label="Отправить"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button><div id="chat-send-error" class="error" hidden></div></form></section>`;
-    s.root=container.querySelector('.chat-screen');
+    s.root=container.querySelector('.chat-screen,.chat-mk');
     const form=s.root.querySelector('#chat-form'),body=form.elements.body;
     body.value=drafts.get(id)||'';
     const grow=()=>{body.style.height='auto';body.style.height=`${Math.min(140,body.scrollHeight)}px`;};grow();
@@ -139,7 +147,7 @@ export function createCommunication(ctx) {
     const t=threads.find(x=>x.id===s.id),names=t?.kind==='studio'&&!staff();
     let day='',out='';
     for(const m of s.messages){
-      const d=dateKey(m.createdAt,zone);if(d!==day){day=d;out+=`<div class="day-sep"><span>${esc(dayLabel(m.createdAt))}</span></div>`;}
+      const d=dateKey(m.createdAt,zone);if(d!==day){day=d;out+=mk?`<center>${esc(dayLabel(m.createdAt))}</center>`:`<div class="day-sep"><span>${esc(dayLabel(m.createdAt))}</span></div>`;}
       if(m.kind==='booking_card'){out+=bookingCardHtml(m,t);continue;}
       const own=m.senderId===userId;
       // ТЗ 16.11.2026: staff share one history with the trainer: studio messages
@@ -147,10 +155,11 @@ export function createCommunication(ctx) {
       if(staff()&&t&&t.kind!=='client'){
         const other=t.kind==='studio-client'?t.clientId:t.trainerId,studio=!m.senderId||m.senderId!==other;
         const who=studio?(own?`${m.senderName||'SÕL'} · вы`:(m.senderName||'SÕL')):(m.senderName||'Тренер');
-        out+=`<div class="bubble-row ${studio?'own':'their'}${studio&&!own?' colleague':''}" data-message-id="${esc(m.id)}"><div class="bubble"><span class="bubble-name">${esc(who)}</span><p>${esc(m.body)}</p><time datetime="${esc(m.createdAt)}">${time(m.createdAt,zone)}</time></div></div>`;
+        out+=`<div class="bubble-row ${studio?'own':'their'}${studio&&!own?' colleague':''}" data-message-id="${esc(m.id)}"><div class="bubble"><span class="bubble-name">${esc(who)}</span><p>${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}</p><time datetime="${esc(m.createdAt)}">${time(m.createdAt,zone)}</time></div></div>`;
         continue;
       }
-      out+=`<div class="bubble-row ${own?'own':'their'}" data-message-id="${esc(m.id)}"><div class="bubble">${!own&&names?`<span class="bubble-name">${esc(m.senderName)}</span>`:''}<p>${esc(m.body)}</p><time datetime="${esc(m.createdAt)}">${time(m.createdAt,zone)}</time></div></div>`;
+      if(mk){out+=`<div class="icebox bubbleSOL ${own?'mineSOL':''}" data-message-id="${esc(m.id)}">${!own&&names?`<b>${esc(m.senderName)}</b>`:''}<span class="mk-pre">${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}</span><small>${time(m.createdAt,zone)}</small></div>`;continue;}
+      out+=`<div class="bubble-row ${own?'own':'their'}" data-message-id="${esc(m.id)}"><div class="bubble">${!own&&names?`<span class="bubble-name">${esc(m.senderName)}</span>`:''}<p>${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}</p><time datetime="${esc(m.createdAt)}">${time(m.createdAt,zone)}</time></div></div>`;
     }
     log.innerHTML=out||`<div class="empty-chat"><p class="muted">${t?.kind==='studio'&&!staff()?'Напишите студии — администратор ответит здесь.':'Сообщений пока нет. Напишите первым.'}</p></div>`;
     if(bottom||near)sc.scrollTop=sc.scrollHeight;
@@ -159,7 +168,8 @@ export function createCommunication(ctx) {
   // state — paid is green, unpaid or partly paid is orange with what is left.
   function bookingCardHtml(m,t){
     const b=m.booking;
-    if(!b)return `<div class="bubble-row their" data-message-id="${esc(m.id)}"><div class="bubble"><p>${esc(m.body)}</p></div></div>`;
+    if(!b&&mk)return `<div class="icebox bubbleSOL" data-message-id="${esc(m.id)}">${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}</div>`;
+    if(!b)return `<div class="bubble-row their" data-message-id="${esc(m.id)}"><div class="bubble"><p>${esc(m.kind==='text'||m.senderId?m.body:tidy(m.body))}</p></div></div>`;
     const day=new Intl.DateTimeFormat('ru-RU',{timeZone:zone,weekday:'short',day:'numeric',month:'long'}).format(new Date(b.startsAt));
     const ended=['cancelled','no_show','reassigned'].includes(b.status);
     const paid=b.balanceDueMinor<=0,partial=!paid&&b.paidMinor>0;
@@ -168,6 +178,7 @@ export function createCommunication(ctx) {
       :paid?(b.chargeMinor>0?'Оплачено':'Без оплаты'):partial?`Частично · осталось ${money(b.balanceDueMinor)}`:'Не оплачено';
     const trainerView=t?.trainerId===userId,link=`#/bookings/${esc(b.id)}`;
     const payable=trainerView&&!ended&&!paid;
+    if(mk)return `<div class="icebox reminderSOL ${paid&&!ended?'':'is-due'}" data-message-id="${esc(m.id)}"><small>Напоминание об аренде <em>${esc(status)}</em></small><b>${esc(day[0].toUpperCase()+day.slice(1))} · ${time(b.startsAt,zone)}–${time(b.endsAt,zone)}</b>${esc(b.roomName)} · ${b.clientCount} ${plural(b.clientCount,'клиент','клиента','клиентов')} · ${money(b.chargeMinor)}<a class="cta primarySOL" href="${link}">Открыть бронирование</a>${payable?`<a class="sbutton" href="${link}?pay=1">Оплатить ${money(b.balanceDueMinor)}</a>`:''}</div>`;
     return `<div class="bubble-row their card-row" data-message-id="${esc(m.id)}"><article class="bk-card ${tone}">
       <header><span class="bk-card-tag">Напоминание об аренде</span><span class="bk-card-status">${esc(status)}</span></header>
       <strong class="bk-card-when">${esc(day)} · ${time(b.startsAt,zone)}–${time(b.endsAt,zone)}</strong>
@@ -208,9 +219,9 @@ export function createCommunication(ctx) {
   }
 
   // ---- Notifications ----
-  function notificationsMount(container){host=container;container.innerHTML=`<section class="page-heading"><div><h1>Уведомления</h1></div></section><div class="list-head"><button id="read-all" class="text-button" type="button">Отметить всё прочитанным</button></div><div id="notifications-error" class="error" hidden></div><div id="notification-list" class="notification-list"></div>`;$('#read-all').onclick=async e=>{e.target.disabled=true;try{await api(scoped('/notifications/read'),{method:'POST',body:{}});notifications=notifications.map(n=>({...n,readAt:n.readAt||new Date().toISOString()}));unread=0;ctx.setNotificationCount(0);renderNotifications(true);}catch(error){errorBox($('#notifications-error'),error);}finally{e.target.disabled=false;}};renderNotifications(true);poll();}
+  function notificationsMount(container){host=container;container.innerHTML=mk?`<div class="flow">${back('Уведомления','home')}<div id="notifications-error" class="error" hidden></div><div class="practiceSOL" id="notification-list"></div><button id="read-all" class="solLink mk-center" type="button">Отметить все прочитанным</button></div>`:`<section class="page-heading"><div><h1>Уведомления</h1></div></section><div class="list-head"><button id="read-all" class="text-button" type="button">Отметить все прочитанным</button></div><div id="notifications-error" class="error" hidden></div><div id="notification-list" class="notification-list"></div>`;$('#read-all').onclick=async e=>{e.target.disabled=true;try{await api(scoped('/notifications/read'),{method:'POST',body:{}});notifications=notifications.map(n=>({...n,readAt:n.readAt||new Date().toISOString()}));unread=0;ctx.setNotificationCount(0);renderNotifications(true);}catch(error){errorBox($('#notifications-error'),error);}finally{e.target.disabled=false;}};renderNotifications(true);poll();}
   let notificationSignature='';
-  function renderNotifications(force){if(!host?.isConnected||ctx.view!=='notifications'||!$('#notification-list'))return;const sig=JSON.stringify(notifications);if(!force&&sig===notificationSignature)return;notificationSignature=sig;$('#notification-list').innerHTML=notifications.length?`<div class="list-card note-list">${notifications.map(n=>`<button type="button" class="note-row ${n.readAt?'read':'unread'}" data-notification="${esc(n.id)}"><span class="note-dot" aria-hidden="true"></span><span class="note-text"><strong>${esc(n.title)}</strong><span>${esc(n.body)}</span><time>${esc(fullDate(n.createdAt,zone))}, ${time(n.createdAt,zone)}</time></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`:'<div class="empty-state"><h2>Пока всё спокойно</h2><p>Здесь появятся изменения ваших бронирований и напоминания.</p></div>';$$('[data-notification]').forEach(b=>b.onclick=async()=>{const n=notifications.find(n=>n.id===b.dataset.notification);try{await api(scoped('/notifications/read'),{method:'POST',body:{ids:[n.id]}});n.readAt=new Date().toISOString();}catch(e){toast(e.message);}location.hash=ctx.clientMode?clientLink(n.url):linkifyBooking(n.url);});}
+  function renderNotifications(force){if(!host?.isConnected||ctx.view!=='notifications'||!$('#notification-list'))return;const sig=JSON.stringify(notifications);if(!force&&sig===notificationSignature)return;notificationSignature=sig;$('#notification-list').innerHTML=mk?(notifications.length?`<div class="icebox solBox mk-notes">${notifications.map(n=>`<button type="button" class="solRow${n.readAt?'':' is-new'}" data-notification="${esc(n.id)}"><span><b>${esc(tidy(n.title))}</b><small>${esc(tidy(n.body))}</small><small class="mk-when">${esc(fullDate(n.createdAt,zone))}, ${time(n.createdAt,zone)}</small></span>${arrow()}</button>`).join('')}</div>`:nothing('Пока все спокойно','Здесь появятся изменения ваших бронирований и напоминания.','',dockIcon('chat'))):notifications.length?`<div class="list-card note-list">${notifications.map(n=>`<button type="button" class="note-row ${n.readAt?'read':'unread'}" data-notification="${esc(n.id)}"><span class="note-dot" aria-hidden="true"></span><span class="note-text"><strong>${esc(tidy(n.title))}</strong><span>${esc(tidy(n.body))}</span><time>${esc(fullDate(n.createdAt,zone))}, ${time(n.createdAt,zone)}</time></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`:'<div class="empty-state"><h2>Пока все спокойно</h2><p>Здесь появятся изменения ваших бронирований и напоминания.</p></div>';$$('[data-notification]').forEach(b=>b.onclick=async()=>{const n=notifications.find(n=>n.id===b.dataset.notification);try{await api(scoped('/notifications/read'),{method:'POST',body:{ids:[n.id]}});n.readAt=new Date().toISOString();}catch(e){toast(e.message);}location.hash=ctx.clientMode?clientLink(n.url):linkifyBooking(n.url);});}
   const clientLink=url=>{const h=linkifyBooking(url);return /^#\/(chat\/[a-zA-Z0-9-]+|sessions|my-trainers|messages)$/.test(h)?h:'#/sessions';};
 
   // Leaving a chat gives the page its normal layout back.

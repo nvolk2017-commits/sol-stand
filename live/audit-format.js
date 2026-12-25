@@ -4,10 +4,10 @@ import {esc,money,statusText,paymentText,methodText} from './ui.js';
 // and «было → стало». Only known fields are shown; ids, service fields and
 // raw values never reach the screen.
 const ROLE={owner:'Владелец',administrator:'Администратор',trainer:'Тренер',client:'Клиент'};
-const SUB_STATUS={active:'Действует',pending:'Ожидает оплаты',cancelled:'Отменён',frozen:'Заморожен',expired:'Истёк',used:'Израсходован',not_started:'Не начат'};
-const ACCOUNT_STATUS={active:'Активен',blocked:'Заблокирован',invited:'Приглашён'};
+const SUB_STATUS={active:'Действует',pending:'Ожидает оплаты',cancelled:'Отменен',frozen:'Заморожен',expired:'Истек',used:'Израсходован',not_started:'Не начат'};
+const ACCOUNT_STATUS={active:'Активен',blocked:'Заблокирован',invited:'Приглашен'};
 const SOURCE={yclients:'YCLIENTS',app:'Приложение',staff:'Администратор',widget:'Сайт',transfer:'Перенос'};
-const PERMISSIONS={'payment.confirm_cash':'Приём оплат и возвратов','payment.defer':'Оставлять «К оплате»','finance.aggregate.read':'Выручка и платежи за любой период',
+const PERMISSIONS={'payment.confirm_cash':'Прием оплат и возвратов','payment.defer':'Оставлять «К оплате»','finance.aggregate.read':'Выручка и платежи за любой период',
   'audit.read':'Журнал действий','team.manage':'Тренеры: приглашения и блокировка','settings.manage':'Настройки студии'};
 const PURPOSE={booking:'Аренда',subscription:'Абонемент',wallet:'Депозит'};
 

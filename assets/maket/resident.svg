@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="960" viewBox="0 0 480 960">
+<defs>
+<linearGradient id="base" x2=".8" y2="1"><stop stop-color="#ab7780"/><stop offset=".38" stop-color="#81344a"/><stop offset=".8" stop-color="#560f25"/><stop offset="1" stop-color="#874159"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#f8e2d6" stop-opacity=".63"/><stop offset="1" stop-color="#ecc8c5" stop-opacity="0"/></radialGradient>
+<linearGradient id="pearl" x1="0" x2=".95" y2=".24"><stop stop-color="#e6c6c7"/><stop offset=".24" stop-color="#fffcf3"/><stop offset=".69" stop-color="#f5e8e4"/><stop offset="1" stop-color="#ebd5d5"/></linearGradient>
+<filter id="matte"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<filter id="soft" x="-60%" y="-40%" width="220%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+<g id="mark"><path d="M209 353c-2-45 64-45 62 0l-19 170c-2 16-22 16-24 0Z"/><circle cx="240" cy="593" r="31"/></g>
+</defs>
+<rect width="480" height="960" fill="url(#base)"/>
+<ellipse cx="432" cy="212" rx="360" ry="325" fill="url(#light)"/>
+<ellipse cx="25" cy="815" rx="345" ry="370" fill="url(#light)" opacity=".37"/>
+<rect width="480" height="960" fill="#650014" opacity=".14"/>
+<rect width="480" height="960" filter="url(#matte)" opacity=".135"/>
+<use href="#mark" transform="translate(0 11)" fill="#410013" opacity=".42" filter="url(#soft)"/>
+<use href="#mark" fill="url(#pearl)" stroke="#fffbf6" stroke-width="2"/>
+</svg>

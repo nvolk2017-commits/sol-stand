@@ -1,0 +1,86 @@
+/* ТЗ 25.12.2026: абонементы, оплата, «Мои лучи», резидентство, лист ожидания — дополнения к maket.css. */
+html.mk .plans .smallcontrols{flex-wrap:wrap}html.mk .plans .smallcontrols :is(button,a){min-width:42%}
+html.mk .plans .cta{display:block;text-align:center}
+html.mk #my-subs>.pcard:not(:first-child){margin-top:26px}
+html.mk .payhint{font:400 13px/1.62 SolManrope,Arial;color:#554e4f;margin:12px 3px}
+/* способы оплаты: в окне и в мастере брони */
+html.mk .methods{display:grid;gap:10px}
+html.mk body :is(main,dialog) .methods label.method{flex-direction:row;justify-content:flex-start;display:flex;align-items:center;gap:14px;padding:13px 16px;margin:0;cursor:pointer;border-radius:20px;line-height:1.5;font-size:15px}
+html.mk .methods .method>span,html.mk .mf-pass>label>span{flex:1;min-width:0}
+html.mk .methods input[type=checkbox],html.mk .mf-save input{margin:0;flex:none;appearance:none;-webkit-appearance:none;width:22px;height:22px;min-height:0;border-radius:8px;padding:0;border:1px solid #a7a1a1;background:#ffffff88;cursor:pointer}
+html.mk .methods input[type=checkbox]:checked{background:linear-gradient(140deg,#a55e6e,#650014 64%);border-color:#65001422}
+html.mk .methods input[type=checkbox]:checked:after{content:'';display:block;width:6px;height:11px;margin:2px 6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+html.mk .methods .method:has(:disabled){opacity:.56;cursor:default}
+html.mk .mf-amount{font:500 13px/1.4 SolManrope,Arial;font-style:normal;white-space:nowrap;color:#650014}
+html.mk .mf-pass{padding:13px 16px;border-radius:20px}html.mk body :is(main,dialog) .mf-pass>label{flex-direction:row;display:flex;align-items:center;gap:14px;margin:0;font-size:15px;line-height:1.5}
+html.mk .mf-ways{grid-template-columns:1fr!important;display:grid;gap:2px;padding:6px 16px;border-radius:20px}html.mk .mf-ways[hidden],html.mk body :is(main,dialog) label.mf-save[hidden]{display:none}
+html.mk .mf-pass .mf-ways{padding:8px 0 0 36px}
+html.mk body :is(main,dialog) label.mf-way{flex-direction:row;justify-content:flex-start;display:flex;align-items:center;gap:11px;min-height:44px;margin:0;font:400 14px/1.4 SolManrope,Arial;cursor:pointer}
+html.mk .mf-way small{display:block;font-size:12px;color:#605a5c}
+html.mk .mf-way input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;border-radius:50%;border:1px solid #a7a1a1;background:#fff8}
+html.mk .mf-way input:checked{border:6px solid #650014;background:#fff}
+html.mk .mf-way .pm-icon{display:grid;place-items:center;width:26px;color:#650014}
+html.mk body :is(main,dialog) label.mf-save{display:flex;align-items:center;gap:11px;margin:2px 4px;font:400 13px/1.45 SolManrope,Arial}
+html.mk .tally .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+html.mk .tally .mf-line{font-size:13px;margin-bottom:9px}html.mk .tally .mf-line strong{font:500 13px/1.45 SolManrope,Arial;-webkit-text-stroke:0;text-align:right}
+html.mk .tally .mf-line+.row:not(.mf-line){border-top:1px solid #65001419;padding-top:12px;margin-top:12px}
+html.mk .tally .due{font-size:13px;color:#752939;border-bottom:1px solid #65001419;padding-bottom:12px;margin:0 0 12px}
+/* списки операций */
+html.mk .mf-h{font:400 19px/1.3 P,Georgia,serif;margin:22px 0 10px}
+html.mk .mf-sum{padding:15px 17px;font-size:13px;line-height:1.6}html.mk .mf-sum p{margin:4px 0 0}
+html.mk .mf-sum+.fields{margin-top:12px}
+html.mk .mf-lines{list-style:none;margin:0;padding:4px 16px}html.mk .mf-lines li+li{border-top:1px solid #65001414}
+html.mk .mf-lines li:not(:has(button)),html.mk .mf-lines li>button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 0;text-align:left;font:400 13px/1.5 SolManrope,Arial}
+html.mk .mf-lines small{display:block;color:#6b6063;font-size:12px}html.mk .mf-lines b{font-weight:500;white-space:nowrap}
+html.mk .sheetbody .practiceSOL{margin-top:18px}html.mk .practiceSOL .foldSOL input{width:100%}
+html.mk .pack .mf-save-note{color:#650014}
+/* Мои лучи */
+html.mk .mf-unit{display:inline-flex;align-items:center;gap:.2em;white-space:nowrap}html.mk .mf-unit svg.rayUnit{margin:0}
+html.mk .points .goodSOL em{font-style:normal}
+html.mk .points .answerSOL .sbutton{justify-self:start;margin-top:8px}
+html.mk .points .perkArea .vipGlass+.vipGlass{margin-top:12px}
+html.mk .mf-noart{color:#650014}html.mk .mf-noart>svg:not([viewBox="0 0 96 104"]){width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.1}
+html.mk .claimSOL{text-align:center}html.mk .claimSOL .cta{margin-top:14px}html.mk .claimSOL>.sbutton{display:block;width:100%;margin-top:12px;padding:14px;text-align:center}
+html.mk .mf-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}html.mk .mf-chips .sbutton{padding:9px 15px;min-height:44px}
+html.mk .mf-chips :disabled{opacity:.4}
+html.mk .mf-step{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;font-size:13px}html.mk .mf-step .sbutton{width:44px;height:44px;padding:0;text-align:center}html.mk .mf-step output{min-width:20px;text-align:center}
+html.mk body #modal :is(.perkSteps,.claimSOL) .cta{margin-top:16px}html.mk body .perkSteps svg.rayUnit:not(.mf-unit *){margin-left:.28em}
+html.mk .claimSOL i.artSOL:has(img){background:#fff;border-radius:24px;margin-bottom:16px}
+html.mk body #modal .mf-chips [aria-pressed=true]{color:#fff!important;background:linear-gradient(125deg,#945261,#650014 52%,#580310)!important}
+/* резидентство */
+html.mk .practiceSOL .rs-slot>:is(.cta,.sbutton){display:block;text-align:center;margin:4px 0 14px;padding:13px}
+html.mk .mf-about{padding:20px 18px}html.mk .mf-about .resTitle{margin-top:0!important}html.mk .mf-about .sbutton,html.mk .mf-about .cta{margin-top:12px}
+html.mk .rs-reg .rs-cells,html.mk .rs-reg .rs-key{list-style:none;padding:0}
+html.mk .rs-stale{font-size:13px;color:#752939;margin:12px 3px}
+html.mk .mf-past-slot{padding:10px 0}html.mk .mf-past-slot+.mf-past-slot{border-top:1px solid #65001414}html.mk .mf-past-slot :is(b,small){display:block;font-weight:500}
+html.mk .rs-pastdates{list-style:none;margin:8px 0 0;padding:0;font-size:13px}html.mk .rs-pastdates li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}html.mk .rs-pastdates li>span:last-child{display:flex;align-items:center;gap:6px}
+html.mk .rs-presale .rs-days{list-style:none;margin:12px 0;padding:4px 16px}
+html.mk .rs-presale .rs-result{padding:16px;margin-bottom:16px;font-size:13px;line-height:1.6}html.mk .rs-result ul{list-style:none;padding:0;margin:10px 0}html.mk .rs-result li{display:flex;gap:8px;padding:5px 0}
+html.mk .rs-presale .rs-total{display:flex;justify-content:space-between;align-items:baseline;margin:18px 3px}
+html.mk .rs-presale .rs-alt-acts{display:grid;gap:9px}html.mk .rs-presale .rs-alt-acts :is(.cta,.sbutton){margin:0;padding:12px;text-align:center}
+html.mk .rs-presale .rs-notes{padding:2px 16px}html.mk .rs-presale textarea{width:100%}
+html.mk .mf-acts{display:grid;gap:10px;margin-top:14px}html.mk .mf-acts :is(.cta,.sbutton){display:block;width:100%;margin:0!important;padding:13px;text-align:center}
+/* лист ожидания */
+html.mk .mf-wait{padding:16px;margin-bottom:14px;font-size:13px;line-height:1.6}
+html.mk .mf-wtop{display:flex;justify-content:space-between;gap:12px}html.mk .mf-wtop>div{min-width:0}html.mk .mf-wtop h2{margin:0 0 5px}
+html.mk .mf-wtop>img{width:96px;height:96px;object-fit:cover;border-radius:18px;flex:none}
+html.mk .mf-wait>p{margin:12px 0 0}html.mk .mf-wait.is-focus{outline:1.5px solid #65001466}
+html.mk .sheetbody .opts .sbutton{display:block;width:100%;padding:13px;text-align:center}
+html.mk :is(.plans,.mf-acts,.rs-slot) a:is(.cta,.sbutton){display:flex!important;align-items:center;justify-content:center;min-height:46px}
+html.mk .artSOL img.giftPic:is(.gift0,.gift1,.gift2){filter:brightness(1.035) contrast(1.06)}
+html.mk .plans .offers .pnote{margin:0}
+html.mk dialog#modal:has(.resIntro){background:none!important;box-shadow:none!important;border:0!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.mk #modal .sheetbody:has(.resIntro){padding:0!important;background:none!important}
+html.mk .rs-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html.mk .practiceSOL .rs-cells button{display:grid;justify-items:center;gap:3px;width:100%;min-height:52px;padding:8px 2px;border-radius:14px;border:1px solid #fff;font:400 12px/1.3 SolManrope,Arial;background:#8d808414;color:#5d5457}
+html.mk .practiceSOL .rs-cells button.is-held{background:linear-gradient(140deg,#a55e6e,#650014 70%);color:#fff}html.mk .practiceSOL .rs-cells button.is-excluded{background:#65001418;color:#650014}
+html.mk .practiceSOL .rs-cells button[aria-pressed=true]{outline:2px solid #65001470;outline-offset:2px}
+html.mk .practiceSOL .rs-slot>p{margin-bottom:14px!important}html.mk .practiceSOL .rs-slot>.rs-reg{padding:0;margin:0;border-top:1px solid #65001416}
+html.mk .rs-presale .rs-day{padding:11px 0;margin:0;border:0}html.mk .rs-presale .rs-day+.rs-day{border-top:1px solid #65001414}
+html.mk body .rs-presale label.rs-pick{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;margin:0;min-height:44px;flex:1;min-width:0}
+html.mk body .rs-presale .rs-pick input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border-radius:8px;border:1px solid #a7a1a1;background:#fff8;box-shadow:none}
+html.mk body .rs-presale .rs-pick input:checked{background:linear-gradient(140deg,#a55e6e,#650014 64%);border-color:#65001422}
+html.mk .rs-presale .rs-pick input:checked:after{content:'';display:block;width:6px;height:11px;margin:2px 6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+html.mk .rs-presale .rs-day-main{display:grid;gap:2px;line-height:1.45}
+html.mk body .rs-presale label.rs-clients{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:13px}html.mk .rs-presale .rs-clients select{width:auto;min-width:78px;margin:0}
+html.mk .mf-wait .bstatus:before{display:none}html.mk .mf-wait .bstatus svg{width:15px;height:15px;fill:none;stroke:currentColor;color:inherit;opacity:1}
+html.mk body .nothing>.sbutton{display:block;width:fit-content;margin:14px auto 0}

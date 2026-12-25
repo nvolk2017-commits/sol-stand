@@ -37,7 +37,7 @@ export function createLists(ctx){
     const draw=async()=>{
       try{data=await api(scoped('/supplies'));}catch(e){if(alive())$('#sp-list').innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;return;}
       if(!alive())return;
-      $('#ls-sub').textContent=data.openCount?`Нужно купить: ${data.openCount} ${plural(data.openCount,'позиция','позиции','позиций')}`:'Всё закуплено';
+      $('#ls-sub').textContent=data.openCount?`Нужно купить: ${data.openCount} ${plural(data.openCount,'позиция','позиции','позиций')}`:'Все закуплено';
       const row=s=>`<article class="ls-item${s.purchased?' is-done':''}" data-id="${esc(s.id)}">
         ${data.canPurchase?`<button type="button" class="ls-check" role="checkbox" aria-checked="${s.purchased}" data-buy="${esc(s.id)}" aria-label="${s.purchased?'Снять отметку о закупке':'Отметить закупленным'}: ${esc(s.name)}">${s.purchased?svg(LIST_ICONS.check):''}</button>`
           :`<span class="ls-check is-readonly" aria-hidden="true" title="Отмечает закупку владелец">${s.purchased?svg(LIST_ICONS.check):''}</span>`}
@@ -58,7 +58,7 @@ export function createLists(ctx){
       if(!body.name){form.elements.name.focus();return;}
       busy(form,true);
       try{await api(scoped('/supplies'),{method:'POST',body});form.reset();force=false;$('#sp-dup').hidden=true;toast('Добавлено в список.');form.elements.name.focus();draw();}
-      catch(error){if(error.code==='SUPPLY_DUPLICATE'){$('#sp-dup').hidden=false;$('#sp-dup').innerHTML=`<p>${esc(error.message)}</p><div class="ls-dup-actions"><button type="button" class="secondary small-button" id="sp-dup-no">Отмена</button><button type="button" class="primary small-button" id="sp-dup-yes">Всё равно добавить</button></div>`;
+      catch(error){if(error.code==='SUPPLY_DUPLICATE'){$('#sp-dup').hidden=false;$('#sp-dup').innerHTML=`<p>${esc(error.message)}</p><div class="ls-dup-actions"><button type="button" class="secondary small-button" id="sp-dup-no">Отмена</button><button type="button" class="primary small-button" id="sp-dup-yes">Все равно добавить</button></div>`;
           $('#sp-dup-no').onclick=()=>{$('#sp-dup').hidden=true;force=false;};$('#sp-dup-yes').onclick=()=>{force=true;form.requestSubmit();};}
         else errorBox($('#sp-error'),error);}
       finally{if(form.isConnected)busy(form,false);}};
@@ -80,7 +80,7 @@ export function createLists(ctx){
     const load=async(more=false)=>{let r;try{r=await api(scoped(`/supplies/history${more&&before?`?before=${encodeURIComponent(before)}`:''}`));}catch(e){if(alive())$('#sh-list').innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;return;}
       if(!alive())return;items=more?[...items,...r.items]:r.items;before=r.nextBefore;
       $('#sh-list').innerHTML=items.length?`<section class="ls-list">${items.map(s=>`<article class="ls-item is-done">${r.canPurchase?`<button type="button" class="ls-check" role="checkbox" aria-checked="true" data-unbuy="${esc(s.id)}" aria-label="Снять отметку о закупке: ${esc(s.name)}">${svg(LIST_ICONS.check)}</button>`:`<span class="ls-check is-readonly" aria-hidden="true">${svg(LIST_ICONS.check)}</span>`}
-        <div class="ls-body"><strong class="ls-name">${esc(s.name)}</strong>${s.comment?`<p class="ls-comment">${esc(s.comment)}</p>`:''}<p class="ls-meta">Закуплено ${esc(when(s.purchasedAt))} · добавил(а) ${esc(s.createdBy)}, ${esc(dayMonth(dateOf(s.createdAt)))}</p></div></article>`).join('')}</section>${before?'<button type="button" class="secondary" id="sh-more">Показать ещё</button>':''}`
+        <div class="ls-body"><strong class="ls-name">${esc(s.name)}</strong>${s.comment?`<p class="ls-comment">${esc(s.comment)}</p>`:''}<p class="ls-meta">Закуплено ${esc(when(s.purchasedAt))} · добавил(а) ${esc(s.createdBy)}, ${esc(dayMonth(dateOf(s.createdAt)))}</p></div></article>`).join('')}</section>${before?'<button type="button" class="secondary" id="sh-more">Показать еще</button>':''}`
         :'<p class="ls-empty">Закупок пока нет.</p>';
       $('#sh-more')?.addEventListener('click',()=>load(true));
       $$('[data-unbuy]',$('#sh-list')).forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api(scoped(`/supplies/${b.dataset.unbuy}/purchase`),{method:'POST',body:{purchased:false}});toast('Позиция вернулась в список закупок.');load();}catch(e){toast(e.message);b.disabled=false;}});};
@@ -90,7 +90,7 @@ export function createLists(ctx){
   // ---------- Скидки ----------
   async function discountsPage(container){
     if(ctx.routeQuery?.get('history')==='1')return discountsHistory(container);
-    const gen=++generation,alive=()=>gen===generation&&container.isConnected;
+    const gen=++generation,alive=()=>gen===generation&&container.isConnected&&Boolean($('#ds-list'));
     container.innerHTML=`<div class="ls"><section class="page-heading ls-head ls-top"><div><h1>Скидки</h1></div><button type="button" class="text-button ls-plus" id="ds-add">+ Добавить скидку</button></section>
       <p class="ls-eyebrow">АКТИВНЫЕ СКИДКИ</p><div id="ds-list"><p role="status" class="muted">Загружаем…</p></div>
       <a class="ls-history" href="#/discounts?history=1">${svg(LIST_ICONS.history)}<span>История скидок</span>${svg(LIST_ICONS.chev,'ah-ico ah-chev')}</a></div>`;
@@ -134,7 +134,7 @@ export function createLists(ctx){
     const load=async(more=false)=>{let r;try{r=await api(scoped(`/gift-discounts/history${more&&before?`?before=${encodeURIComponent(before)}`:''}`));}catch(e){if(alive())$('#dh-list').innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;return;}
       if(!alive())return;items=more?[...items,...r.items]:r.items;before=r.nextBefore;
       $('#dh-list').innerHTML=items.length?`<section class="ds-list">${items.map(d=>`<article class="ds-card is-used"><div class="ds-main"><div><strong class="ds-who">${esc(trainerLabel({name:d.trainerName,phone4:d.trainerPhone4}))}</strong><p class="ds-reason">${esc(d.reason)}</p>
-        <p class="ls-meta">Предоставлена ${esc(dayMonth(d.grantedOn))} · использована ${esc(when(d.usedAt))}${d.usedBy?` · отметил(а) ${esc(d.usedBy)}`:''}${d.comment?` · ${esc(d.comment)}`:''}</p>${d.usedBookingId?`<a class="text-button small" href="#/bookings/${esc(d.usedBookingId)}">Открыть бронь</a>`:''}</div><span class="ds-pct">−${d.percent}%</span></div></article>`).join('')}</section>${before?'<button type="button" class="secondary" id="dh-more">Показать ещё</button>':''}`
+        <p class="ls-meta">Предоставлена ${esc(dayMonth(d.grantedOn))} · использована ${esc(when(d.usedAt))}${d.usedBy?` · отметил(а) ${esc(d.usedBy)}`:''}${d.comment?` · ${esc(d.comment)}`:''}</p>${d.usedBookingId?`<a class="text-button small" href="#/bookings/${esc(d.usedBookingId)}">Открыть бронь</a>`:''}</div><span class="ds-pct">−${d.percent}%</span></div></article>`).join('')}</section>${before?'<button type="button" class="secondary" id="dh-more">Показать еще</button>':''}`
         :'<p class="ls-empty">Использованных скидок пока нет.</p>';
       $('#dh-more')?.addEventListener('click',()=>load(true));};
     load();

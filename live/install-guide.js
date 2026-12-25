@@ -21,8 +21,8 @@ export function installGuide(info){
     const title='Установите SÕL на iPhone';
     const fallback='Если такого пункта нет — откройте solprivate.ru в Safari и сделайте то же там.';
     switch(browser){
-      case 'safari':return {title,steps:[`Нажмите «Поделиться» ${SHARE} — внизу экрана (если её не видно, сначала нажмите «⋯»).`,`Выберите ${HOME}.`,'Нажмите «Добавить».']};
-      case 'chrome':return {title,steps:[`Нажмите «Поделиться» ${SHARE} в адресной строке справа.`,`Выберите ${HOME} (если не видно — «Ещё»).`,'Нажмите «Добавить».'],note:fallback};
+      case 'safari':return {title,steps:[`Нажмите «Поделиться» ${SHARE} — внизу экрана (если ее не видно, сначала нажмите «⋯»).`,`Выберите ${HOME}.`,'Нажмите «Добавить».']};
+      case 'chrome':return {title,steps:[`Нажмите «Поделиться» ${SHARE} в адресной строке справа.`,`Выберите ${HOME} (если не видно — «Еще»).`,'Нажмите «Добавить».'],note:fallback};
       case 'firefox':return {title,steps:['Нажмите меню ☰ внизу экрана.',`«Поделиться» → ${HOME}.`,'Нажмите «Добавить».'],note:fallback};
       case 'edge':return {title,steps:['Нажмите «⋯» внизу экрана.',`«Поделиться» → ${HOME}.`,'Нажмите «Добавить».'],note:fallback};
       case 'yandex':case 'opera':return {title,steps:[`Откройте меню ${NAMES[browser]} (☰ или ⋮).`,`«Поделиться» → ${HOME}.`,'Нажмите «Добавить».'],note:fallback};

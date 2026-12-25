@@ -42,7 +42,7 @@ export function createCalendar(ctx) {
       <aside class="j-side" id="j-side"><div class="j-mini" id="j-mini" aria-label="Выбор даты"></div></aside>
       <p class="j-date" id="j-date" aria-live="polite"></p>
       <div class="journal-board" id="j-board" aria-busy="true"><p role="status" class="muted j-loading">Загружаем журнал…</p></div>
-      <div class="journal-legend"><span><i class="lg tone-paid"></i>Оплачено</span><span><i class="lg tone-unpaid"></i>Не оплачено</span><span><i class="lg tone-completed"></i>Завершено</span><span><i class="lg tone-completed"><b class="debt-dot"></b></i>Долг</span><span><i class="lg is-reminded"></i>Напоминание отправлено</span><label class="lg-toggle"><input type="checkbox" id="j-cancelled"${state.showCancelled?' checked':''}><i class="lg tone-cancelled"></i>Отменённые</label><label class="lg-toggle"><input type="checkbox" id="j-waitlist"${state.showWaitlist?' checked':''}><i class="lg tone-waitlist"></i>Лист ожидания</label><span><i class="lg block"></i>Закрыто</span></div>
+      <div class="journal-legend"><span><i class="lg tone-paid"></i>Оплачено</span><span><i class="lg tone-unpaid"></i>Не оплачено</span><span><i class="lg tone-completed"></i>Завершено</span><span><i class="lg tone-completed"><b class="debt-dot"></b></i>Долг</span><span><i class="lg is-reminded"></i>Напоминание отправлено</span><label class="lg-toggle"><input type="checkbox" id="j-cancelled"${state.showCancelled?' checked':''}><i class="lg tone-cancelled"></i>Отмененные</label><label class="lg-toggle"><input type="checkbox" id="j-waitlist"${state.showWaitlist?' checked':''}><i class="lg tone-waitlist"></i>Лист ожидания</label><span><i class="lg block"></i>Закрыто</span></div>
       <div class="journal-week" id="j-week" role="tablist" aria-label="Дни недели"></div>
     </section>`;
     $('#j-cancelled').onchange=e=>{state.showCancelled=e.target.checked;persist();render(true);};
@@ -182,7 +182,7 @@ export function createCalendar(ctx) {
       modal(`Отменено · ${g.items.length}`,`<p class="muted small">${esc(span(g))}. Выберите отмену, чтобы посмотреть подробности.</p><div class="strip-list">${g.items.map(x=>`<button type="button" class="strip-row" data-open="${esc(x.id)}"><strong>${who(x)}${x.trainerPhone4?` · ${esc(x.trainerPhone4)}`:''}</strong><span class="small muted">${esc(span(x))}${x.cancelledByName?` · отменил(а) ${esc(x.cancelledByName)}`:''}</span></button>`).join('')}</div>`);
       $$('[data-open]').forEach(b=>b.onclick=()=>ctx.openDetail(b.dataset.open));return;
     }
-    const st={offered:'время закреплено, ждём подтверждения',waiting:'в очереди'};
+    const st={offered:'время закреплено, ждем подтверждения',waiting:'в очереди'};
     modal(`Лист ожидания · ${g.items.length}`,`<p class="muted small">${esc(span(g))}. В порядке заявок; нажмите, чтобы открыть заявку.</p><div class="strip-list">${g.items.map((x,i)=>`<button type="button" class="strip-row" data-wl="${esc(x.id)}"><strong>${i+1}. ${esc(x.trainerName)}${(d=>d.length>=4?` · ${d.slice(-4)}`:'')(String(x.trainerPhone||'').replace(/\D/g,''))}</strong><span class="small muted">${esc(span(x))} · ${esc(st[x.status]||x.status)}</span></button>`).join('')}</div>`);
     $$('[data-wl]').forEach(b=>b.onclick=()=>{closeModal();location.hash=`#/waitlist/${b.dataset.wl}`;});
   }

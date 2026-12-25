@@ -33,25 +33,25 @@ export function createOnline(ctx){
 
   // Return page after YooKassa: confirm the result with the server.
   async function returnPage(container,id){
-    container.innerHTML=`<section class="paper-card narrow-card pay-result" aria-live="polite"><p class="eyebrow">ОНЛАЙН-ОПЛАТА</p><h1 id="pay-title">Проверяем оплату…</h1><p class="muted" id="pay-text">Это займёт несколько секунд.</p><div id="pay-actions" class="action-row"></div></section>`;
+    container.innerHTML=`<section class="paper-card narrow-card pay-result" aria-live="polite"><p class="eyebrow">ОНЛАЙН-ОПЛАТА</p><h1 id="pay-title">Проверяем оплату…</h1><p class="muted" id="pay-text">Это займет несколько секунд.</p><div id="pay-actions" class="action-row"></div></section>`;
     const links={booking:p=>`#/bookings/${p.bookingId}`,subscription:()=>'#/subscriptions',subscription_due:()=>'#/subscriptions',deposit:()=>'#/wallet'};
-    const labels={booking:'Открыть бронь',subscription:'Мои абонементы',subscription_due:'Мои абонементы',deposit:'Кошелёк'};
+    const labels={booking:'Открыть бронь',subscription:'Мои абонементы',subscription_due:'Мои абонементы',deposit:'Кошелек'};
     for(let attempt=0;attempt<20;attempt++){
       let p;try{p=(await api(scoped(`/online-payments/${encodeURIComponent(id)}`))).payment;}catch(e){$('#pay-title').textContent='Не удалось проверить оплату';$('#pay-text').textContent=e.message;return;}
       if(!container.isConnected)return;
       if(p.status==='succeeded'){
         $('#pay-title').textContent='Оплата прошла';
-        $('#pay-text').textContent=`${money(p.amountMinor,currency)} · ${p.description}${p.methodTitle?` · ${p.methodTitle}`:''}.${p.receipt?' Чек придёт на почту.':''}`;
+        $('#pay-text').textContent=`${money(p.amountMinor,currency)} · ${p.description}${p.methodTitle?` · ${p.methodTitle}`:''}.${p.receipt?' Чек придет на почту.':''}`;
         $('#pay-actions').innerHTML=`<a class="button primary" href="${links[p.purpose](p)}">${labels[p.purpose]}</a>`;ctx.refresh?.();loadCards();return;
       }
       if(p.status==='canceled'){
-        $('#pay-title').textContent='Оплата не прошла';$('#pay-text').textContent=`${p.cancellationReason||'Платёж отменён.'} Деньги не списаны.`;
+        $('#pay-title').textContent='Оплата не прошла';$('#pay-text').textContent=`${p.cancellationReason||'Платеж отменен.'} Деньги не списаны.`;
         $('#pay-actions').innerHTML=`<a class="button secondary" href="${links[p.purpose](p)}">${labels[p.purpose]}</a>`;return;
       }
       await new Promise(r=>setTimeout(r,Math.min(1500+attempt*500,5000)));
     }
-    $('#pay-title').textContent='Ждём подтверждения банка';
-    $('#pay-text').textContent='Как только банк подтвердит оплату, она появится в приложении и придёт уведомление. Повторно платить не нужно.';
+    $('#pay-title').textContent='Ждем подтверждения банка';
+    $('#pay-text').textContent='Как только банк подтвердит оплату, она появится в приложении и придет уведомление. Повторно платить не нужно.';
   }
 
   // Staff: one button, an explicit confirmation, money goes back to the card.
@@ -60,7 +60,7 @@ export function createOnline(ctx){
     try{availableMinor=(await api(scoped(`/online-refunds/available?${new URLSearchParams({target,id})}`))).availableMinor;}catch(e){toast(e.message);return;}
     if(!availableMinor){toast('Онлайн-оплат для возврата нет: эти деньги приняты наличными, картой в студии или переводом.');return;}
     const amount=Math.min(availableMinor,suggestedMinor>0?suggestedMinor:availableMinor);
-    modal('Возврат на карту',`<form id="online-refund-form"><p>${esc(title)}</p><p class="small muted">Оплачено онлайн и доступно к возврату: ${money(availableMinor,currency)}. Деньги вернутся на карту, с которой платили, обычно за 1–3 дня.</p><label>Сумма возврата, ₽<input name="amount" type="number" min="0.01" max="${availableMinor/100}" step="0.01" required value="${amount/100}"></label><div id="refund-confirm" class="refund-confirm" hidden><p><strong>Точно оформить возврат денежных средств?</strong></p><p class="small" id="refund-sum"></p></div><div id="online-refund-error" class="error" hidden></div><div class="dialog-footer"><button class="secondary" type="button" id="refund-cancel">Отмена</button><button class="primary danger-fill" type="submit" id="refund-submit">Оформить возврат</button></div></form>`);
+    modal('Возврат на карту',`<form id="online-refund-form"><p>${esc(title)}</p><p class="small muted">Оплачено онлайн и доступно к возврату: ${money(availableMinor,currency)} Деньги вернутся на карту, с которой платили, обычно за 1–3 дня.</p><label>Сумма возврата, руб.<input name="amount" type="number" min="0.01" max="${availableMinor/100}" step="0.01" required value="${amount/100}"></label><div id="refund-confirm" class="refund-confirm" hidden><p><strong>Точно оформить возврат денежных средств?</strong></p><p class="small" id="refund-sum"></p></div><div id="online-refund-error" class="error" hidden></div><div class="dialog-footer"><button class="secondary" type="button" id="refund-cancel">Отмена</button><button class="primary danger-fill" type="submit" id="refund-submit">Оформить возврат</button></div></form>`);
     const f=$('#online-refund-form');let confirming=false;const requestKey=key();
     $('#refund-cancel').onclick=closeModal;
     f.elements.amount.oninput=()=>{confirming=false;$('#refund-confirm').hidden=true;$('#refund-submit').textContent='Оформить возврат';};

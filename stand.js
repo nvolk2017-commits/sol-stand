@@ -1,6 +1,6 @@
 // Runs before the app: the clock of the stand, the bridge to the worker and the strip on top.
 (() => {
-  const BUILD = 'd915d4ee0d', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
+  const BUILD = '3fce873598', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
   const PEOPLE = {"trainer":"Тренер · Алиса","trainer2":"Тренер · Марк","trainer3":"Тренер · Соня","trainer4":"Тренер · Лев","trainer5":"Тренер · Ева","trainer6":"Тренер · Дина","client":"Клиент · Вера","admin":"Администратор","owner":"Владелец"}, key = n => `sol-stand:${n}`, load = n => { try { return localStorage.getItem(key(n)); } catch { return null; } }, save = (n, v) => { try { if (v === null) localStorage.removeItem(key(n)); else localStorage.setItem(key(n), v); } catch {} };
   const fresh = load('build') !== BUILD; if (fresh) { save('offset', String(START - R.now())); save('build', null); }
   const offset = Number(load('offset') || START - R.now()), asked = new URLSearchParams(location.search).get('role'); if (PEOPLE[asked]) save('role', asked);
@@ -32,12 +32,15 @@
   new MutationObserver(list => { for (const m of list) { if (m.type === 'attributes') fix(m.target); for (const x of m.addedNodes) if (x.nodeType === 1) { if (x.tagName === 'IMG') fix(x); x.querySelectorAll?.('img[src^="/api/"]').forEach(fix); } } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
   // The public card of a trainer: the server's own page, shown over the app.
   async function publicPage(url) {
-    const r = await call('GET', url, { accept: 'text/html' }); if (r.status !== 200) return note('Анкета не опубликована.');
+    const r = await call('GET', url, { accept: 'text/html' }); if (r.status !== 200) return note('Анкета недоступна.');
     const doc = new DOMParser().parseFromString(new TextDecoder().decode(r.body), 'text/html'); doc.querySelectorAll('script,link[rel=manifest]').forEach(x => x.remove());
     for (const x of doc.querySelectorAll('[href^="/"],[src^="/"]')) { const k = x.hasAttribute('src') ? 'src' : 'href', v = x.getAttribute(k); if (v.startsWith('/api/')) { try { x.setAttribute(k, (await blobOf(v)).url); } catch { x.remove(); } } else if (/^\/(live|icons|assets)\//.test(v)) x.setAttribute(k, BASE + v.slice(1)); else x.removeAttribute(k); }
     const d = document.createElement('dialog'); d.id = 'st-public'; d.innerHTML = '<div><b>Так анкету видит клиент</b><button type="button">Закрыть</button></div><iframe title="Анкета тренера"></iframe>';
     d.querySelector('iframe').srcdoc = '<!doctype html>' + doc.documentElement.outerHTML; d.querySelector('button').onclick = () => d.close(); d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   }
+  // The QR code of a trainer leads to this stand: the address opens the same public card on any phone.
+  window.solStandCard = url => `${BASE}?card=${new URL(url).pathname.split('/').pop()}`;
+  { const card = new URLSearchParams(location.search).get('card'); if (/^[\w-]{36}$/.test(card || '')) started.then(() => publicPage(`/trainers/${card}`)).catch(() => {}); }
   // A payment link opens as the client would see it: the server's own page, then the stand's «ЮKassa». No money is involved.
   const payment = async (id, goOn) => { await started; const k = ++n; return new Promise(done => { waiting.set(k, done); worker.postMessage({ type: 'pay', id: k, pay: id, go: goOn }); }).then(r => r.payment); };
   function offerClient() { for (const i of document.querySelectorAll('input[readonly]')) if (!i.hidden && i.value.includes('/pay/') && !i.nextElementSibling?.classList.contains('st-client')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary st-client'; b.textContent = 'Стенд: открыть ссылку как клиент'; b.onclick = () => payPage(new URL(i.value).pathname); i.after(b); } }

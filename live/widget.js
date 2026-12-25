@@ -11,7 +11,7 @@ async function get(path) {
   if (!response.ok) throw new Error(data.message || 'Расписание временно недоступно.');
   return data;
 }
-const money = minor => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: state.catalog.currencyCode, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100);
+const money = minor => `${new Intl.NumberFormat('ru-RU', { useGrouping: 'always', maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100)}\u00a0руб.`;
 const durationLabel = minutes => { const h = Math.floor(minutes / 60), m = minutes % 60; return h ? `${h} ч${m ? ` ${m} мин` : ''}` : `${m} мин`; };
 function localDate(offsetDays) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: state.catalog.studio.timezone, year: 'numeric', month: '2-digit', day: '2-digit' })

@@ -1,33 +1,33 @@
 /* Stage 10b: public catalogue of trainers (/trainers, /trainers/<id>) */
-:root{color-scheme:light;--cream:#f4f1e9;--paper:#fffdf8;--olive:#514c46;--olive-dark:#3c3833;--text:#2d2c2a;--muted:#676460;--line:#dad6d1;--soft:#e9e6e2;font-family:Manrope,"Avenir Next",Avenir,Arial,sans-serif;color:var(--text);background:var(--cream);line-height:1.55}
+:root{color-scheme:light;--cream:#f0eded;--paper:#fdfbfb;--olive:#4f4849;--olive-dark:#3a3536;--text:#2d2c2a;--muted:#656262;--line:#d8d3d4;--soft:#e7e5e5;font-family:Manrope,"Avenir Next",Avenir,Arial,sans-serif;color:var(--text);background:var(--cream);line-height:1.55}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit}img{display:block;max-width:100%}h1,h2,p{margin:0}
 :focus-visible{outline:3px solid #a57229;outline-offset:3px}
 .cat-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(16px,4vw);border-bottom:1px solid var(--line)}
-.cat-mark img{height:44px;width:auto}.cat-login{font-size:14px;font-weight:600;color:var(--olive);text-decoration:none;padding:10px 16px;border:1px solid #c3bdb7;border-radius:10px;background:var(--paper)}.cat-login:hover{background:var(--soft)}
+.cat-mark img{height:44px;width:auto}.cat-login{font-size:14px;font-weight:600;color:var(--olive);text-decoration:none;padding:10px 16px;border:1px solid #c0babb;border-radius:10px;background:var(--paper)}.cat-login:hover{background:var(--soft)}
 main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:40px max(16px,4vw) 64px}
 .eyebrow{font-size:11px;letter-spacing:2px;font-weight:600;color:var(--olive)}
 .cat-hero{max-width:680px;margin-bottom:28px}.cat-hero h1,.cat-profile h1,.cat-missing h1,.cat-empty h2{font-family:Manrope,"Avenir Next",Arial,sans-serif;font-weight:400;letter-spacing:-1px;line-height:1.12}
 .cat-hero h1{font-size:clamp(34px,5vw,54px);margin:10px 0 14px}.cat-lead{color:var(--muted);font-size:16px}
 .cat-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
-.cat-filter button{font:inherit;font-size:14px;min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid #c3bdb7;background:var(--paper);color:var(--olive);cursor:pointer}
-.cat-filter button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fffdf5}
+.cat-filter button{font:inherit;font-size:14px;min-height:40px;padding:8px 16px;border-radius:20px;border:1px solid #c0babb;background:var(--paper);color:var(--olive);cursor:pointer}
+.cat-filter button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fcf9f9}
 .cat-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .cat-card a{display:flex;flex-direction:column;height:100%;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .2s,transform .2s}
 .cat-card a:hover{box-shadow:0 16px 40px #313b271a;transform:translateY(-2px)}
 .cat-card .cat-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
-.cat-initials{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e4e0db,#d7d0c9);color:var(--olive);font-family:Manrope,"Avenir Next",Arial,sans-serif;font-size:56px;letter-spacing:2px}
+.cat-initials{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e1dedf,#d4cccd);color:var(--olive);font-family:Manrope,"Avenir Next",Arial,sans-serif;font-size:56px;letter-spacing:2px}
 .cat-card .cat-initials{aspect-ratio:4/3}
 .cat-card-body{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px}
 .cat-name{font-family:Manrope,"Avenir Next",Arial,sans-serif;font-size:24px;line-height:1.2}.cat-headline{color:var(--muted);font-size:15px}
-.cat-tags{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}.cat-tags li{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--soft);color:#4e463d}
+.cat-tags{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}.cat-tags li{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--soft);color:#4a4142}
 .cat-empty{text-align:center;padding:60px 16px;color:var(--muted)}.cat-empty h2{font-size:30px;color:var(--text);margin-bottom:10px}
 .cat-back{margin-bottom:22px}.cat-back a{font-size:14px;font-weight:600;color:var(--olive);text-underline-offset:4px}
 .cat-profile{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:44px;align-items:start}
 .cat-profile>.cat-photo{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:20px}.cat-profile>.cat-initials{aspect-ratio:4/5;border-radius:20px;font-size:96px}
 .cat-profile h1{font-size:clamp(34px,4.5vw,50px);margin:10px 0 10px}.cat-profile .cat-headline{font-size:18px}
 .cat-about{margin-top:22px;font-size:16px}.cat-about p+p{margin-top:12px}
-.cat-button{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;min-height:52px;padding:14px 30px;border-radius:12px;background:var(--olive);color:#fffdf5;text-decoration:none;font-weight:600;font-size:16px}.cat-button:hover{background:var(--olive-dark)}
+.cat-button{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;min-height:52px;padding:14px 30px;border-radius:12px;background:var(--olive);color:#fcf9f9;text-decoration:none;font-weight:600;font-size:16px}.cat-button:hover{background:var(--olive-dark)}
 .cat-notes{margin:22px 0 0;padding:16px 18px 16px 34px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--muted);font-size:14px}.cat-notes li+li{margin-top:6px}
 .cat-missing{max-width:520px;margin:40px auto;text-align:center}.cat-missing h1{font-size:40px;margin-bottom:12px}.cat-missing p{color:var(--muted)}
 .cat-foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:22px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.cat-foot a{color:var(--olive)}
@@ -39,10 +39,10 @@ main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:40px max(16px,4vw)
 
 /* ТЗ 03.11.2026: фирменные цвета, фильтры и цены */
 body{background:#f3f3f0}.cat-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.cat-tools{margin:0 0 22px}.cat-search input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:46px;padding:10px 14px;border:1px solid #e3ded7;border-radius:14px;background:#fff}
-.cat-filter-title{margin:14px 0 8px;font-size:14px;color:#8a8279}.cat-filter{margin:0 0 10px}
-.cat-filter button{border-color:#e3ded7;background:#fff;color:#363636}.cat-filter button[aria-pressed=true]{background:#dacfc4;border-color:#dacfc4;color:#363636}
-.cat-reset{font:inherit;font-size:14px;background:none;border:0;padding:6px 0;color:#5c544b;text-decoration:underline;cursor:pointer}
+.cat-tools{margin:0 0 22px}.cat-search input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:46px;padding:10px 14px;border:1px solid #dfdcdc;border-radius:14px;background:#fff}
+.cat-filter-title{margin:14px 0 8px;font-size:14px;color:#716b6a}.cat-filter{margin:0 0 10px}
+.cat-filter button{border-color:#dfdcdc;background:#fff;color:#363636}.cat-filter button[aria-pressed=true]{background:#ecdfe1;border-color:#ecdfe1;color:#363636}
+.cat-reset{font:inherit;font-size:14px;background:none;border:0;padding:6px 0;color:#4b4545;text-decoration:underline;cursor:pointer}
 .cat-prices{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:14px;color:#363636}.cat-more{margin-top:auto;padding-top:10px;display:block;text-align:center}.cat-card-body{flex:1}
-.cat-more{background:#dacfc4;border-radius:12px;padding:10px;color:#363636;font-size:14px;font-weight:500;margin-top:10px}.cat-button{background:#dacfc4;color:#363636}
-.cat-price p{margin:10px 0 0;color:#8a8279;font-size:14px}.cat-card[hidden]{display:none}
+.cat-more{background:#ecdfe1;border-radius:12px;padding:10px;color:#363636;font-size:14px;font-weight:500;margin-top:10px}.cat-button{background:#ecdfe1;color:#363636}
+.cat-price p{margin:10px 0 0;color:#716b6a;font-size:14px}.cat-card[hidden]{display:none}

@@ -1,4 +1,4 @@
-import {$$,esc,money,hoursText,subscriptionLabel} from './ui.js';
+import {$$,esc,money,hoursText,subscriptionLabel,mk} from './ui.js';
 
 // 08.10.2026: payment methods for a rental or a subscription. Several can be
 // combined: cashback first, then the deposit; what is left is paid online or
@@ -23,12 +23,24 @@ export function payMethods(host,{price,wallet:rawWallet={depositMinor:0,cashback
   const cards=methods.includes('bank_card')?savedCards:[],canSave=methods.includes('bank_card');
   const state={sub:subscriptions[0]?.id||null,useSub:subscriptions.length>0,cashback:false,deposit:false,rest:null,onlineMethod:cards[0]?`saved:${cards[0].id}`:methods[0]||null,save:false};
   const fmt=v=>money(v,currency);
-  const item=(value,title,hint,{disabled=false}={})=>`<label class="pm${disabled?' is-disabled':''}"><input type="checkbox" name="pm" value="${value}"${disabled?' disabled':''}><span class="pm-text"><strong>${title}</strong><span>${hint}</span></span><span class="pm-amount" data-amount="${value}"></span></label>`;
-  host.innerHTML=`<div class="pm-list">
+  const look=mk();
+  const item=(value,title,hint,{disabled=false}={})=>look?`<label class="icebox method"><input type="checkbox" name="pm" value="${value}"${disabled?' disabled':''}><span>${title}<small>${hint}</small></span><em class="mf-amount" data-amount="${value}"></em></label>`:`<label class="pm${disabled?' is-disabled':''}"><input type="checkbox" name="pm" value="${value}"${disabled?' disabled':''}><span class="pm-text"><strong>${title}</strong><span>${hint}</span></span><span class="pm-amount" data-amount="${value}"></span></label>`;
+  // ТЗ 25.12.2026: the trainer's look — the same inputs in the prototype's cards.
+  const way=(value,ico,title,small='')=>`<label class="mf-way"><input type="radio" name="pm-online" value="${esc(value)}"${value===state.onlineMethod?' checked':''}><span class="pm-icon" aria-hidden="true">${ico}</span><span>${esc(title)}${small?`<small>${small}</small>`:''}</span></label>`;
+  if(look)host.innerHTML=`<div class="methods">
+    ${subscriptions.length?`<div class="icebox method mf-pass"><label><input type="checkbox" name="pm" value="subscription"><span>Абонемент${subscriptions.length===1?`<small>${esc(subscriptionLabel(subscriptions[0]))}</small>`:''}</span><em class="mf-amount" data-amount="subscription"></em></label>${subscriptions.length>1?`<div class="mf-ways">${subscriptions.map(s=>`<label class="mf-way"><input type="radio" name="pm-sub" value="${esc(s.id)}"><span>${esc(subscriptionLabel(s))}</span></label>`).join('')}</div>`:''}</div>`:''}
+    ${online?item('online','Онлайн',methods.length?methods.map(m=>(m==='bank_card'?'Карта':onlineLabel(m)).replace('-','\u2011')).join(', '):'Картой или через СБП'):''}
+    ${online&&(methods.length>1||cards.length)?`<div class="pm-online icebox mf-ways" hidden role="radiogroup" aria-label="Способ онлайн-оплаты">${cards.map(c=>way(`saved:${c.id}`,ONLINE.bank_card[1],c.title,'сохранена')).join('')}${methods.map(m=>way(m,ONLINE[m][1],cards.length&&m==='bank_card'?'Другая карта':ONLINE[m][0])).join('')}</div>`:''}
+    ${online&&canSave?'<label class="pm-save mf-save" hidden><input type="checkbox" name="pm-save"><span>Запомнить карту, чтобы не вводить ее заново</span></label>':''}
+    ${item('deposit','Депозит',`Остаток · ${fmt(wallet.depositMinor)}`,{disabled:!wallet.depositMinor})}
+    ${wallet.cashbackMinor?item('cashback','Кэшбэк',`Накоплено · ${fmt(wallet.cashbackMinor)}`):''}
+    ${item('cash','Наличными','Оплата администратору в студии')}
+  </div>${summary?'':'<div class="pm-summary icebox tally" aria-live="polite"></div>'}`;
+  else host.innerHTML=`<div class="pm-list">
     ${subscriptions.length?`<label class="pm"><input type="checkbox" name="pm" value="subscription"><span class="pm-text"><strong>Абонемент</strong>${subscriptions.length===1?`<span>${esc(subscriptionLabel(subscriptions[0]))}</span>`:`<span class="pm-subs">${subscriptions.map(s=>`<span class="pm-sub"><input type="radio" name="pm-sub" value="${esc(s.id)}"> ${esc(subscriptionLabel(s))}</span>`).join('')}</span>`}</span><span class="pm-amount" data-amount="subscription"></span></label>`:''}
     ${online?item('online','Онлайн',methods.length?methods.map(m=>(m==='bank_card'?'Карта':onlineLabel(m)).replace('-','\u2011')).join(', '):'Картой или через СБП'):''}
     ${online&&(methods.length>1||cards.length)?`<div class="pm-online" hidden role="radiogroup" aria-label="Способ онлайн-оплаты">${cards.map(c=>`<label class="pm-way pm-saved"><input type="radio" name="pm-online" value="saved:${esc(c.id)}"${`saved:${c.id}`===state.onlineMethod?' checked':''}><span class="pm-icon" aria-hidden="true">${ONLINE.bank_card[1]}</span><span>${esc(c.title)}<small>сохранена</small></span></label>`).join('')}${methods.map(m=>`<label class="pm-way"><input type="radio" name="pm-online" value="${m}"${m===state.onlineMethod?' checked':''}><span class="pm-icon" aria-hidden="true">${ONLINE[m][1]}</span><span>${cards.length&&m==='bank_card'?'Другая карта':ONLINE[m][0]}</span></label>`).join('')}</div>`:''}
-    ${online&&canSave?`<label class="pm-save" hidden><input type="checkbox" name="pm-save"> Запомнить карту — в следующий раз не вводить её заново</label>`:''}
+    ${online&&canSave?`<label class="pm-save" hidden><input type="checkbox" name="pm-save"> Запомнить карту — в следующий раз не вводить ее заново</label>`:''}
     ${item('deposit','Депозит',`Остаток: ${fmt(wallet.depositMinor)}`,{disabled:!wallet.depositMinor})}
     ${wallet.cashbackMinor?item('cashback','Кэшбэк',`Накоплено: ${fmt(wallet.cashbackMinor)}`):''}
     ${item('cash','Наличными','Оплата администратору в студии')}
@@ -61,6 +73,9 @@ export function payMethods(host,{price,wallet:rawWallet={depositMinor:0,cashback
       p.cashbackMinor?['Кэшбэк',`−${fmt(p.cashbackMinor)}`]:null,p.depositMinor?['Депозит',`−${fmt(p.depositMinor)}`]:null,
       p.restMethod==='cash'?['Наличными в студии',fmt(p.rest)]:null].filter(Boolean);
     const now=p.restMethod==='online'?p.rest:0;
+    if(look){const line=(a,b,cls='')=>`<div class="row${cls}"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`;
+      totalHost.innerHTML=`${p.rest>0&&!p.restMethod?`<p class="due">Осталось оплатить ${fmt(p.rest)} — выберите ${online?'онлайн или наличными':'наличными'}.</p>`:''}${summary?line('Стоимость',fmt(price),' mf-line'):''}${lines.map(([a,b])=>line(a,b,' mf-line')).join('')}${line(now?'К оплате сейчас':p.restMethod==='cash'?'Сейчас не списывается':'К оплате',fmt(now))}`;
+      onChange(p);return;}
     totalHost.innerHTML=`${summary?`<div class="pay-line"><span>Стоимость</span><span>${fmt(price)}</span></div>`:''}${lines.map(([a,b])=>`<div class="pay-line"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}
       ${p.rest>0&&!p.restMethod?`<p class="pm-left">Осталось оплатить ${fmt(p.rest)} — выберите онлайн или наличными.</p>`:''}
       <div class="pay-line pay-sum"><span>${now?'К оплате сейчас':p.restMethod==='cash'?'Сейчас ничего не списывается':'К оплате'}</span><strong>${fmt(now)}</strong></div>`;
@@ -82,8 +97,10 @@ export function payMethods(host,{price,wallet:rawWallet={depositMinor:0,cashback
   render();
   return {plan};
 }
-// The pay button says what happens: «Оплатить N ₽» online, otherwise a confirmation.
+// The pay button says what happens: «Оплатить N руб.» online, otherwise a confirmation.
 export const payButtonText=(p,currency,fallback)=>p.restMethod==='online'&&p.rest>0?`Оплатить ${money(p.rest,currency)}`:fallback;
+const mkCards=(cards,canSave)=>{const way=(v,ico,title,small,on)=>`<label class="mf-way"><input type="radio" name="pay-way" value="${esc(v)}"${on?' checked':''}><span class="pm-icon" aria-hidden="true">${ico}</span><span>${esc(title)}${small?`<small>${small}</small>`:''}</span></label>`;
+  return `<div class="icebox mf-ways topup-ways" role="radiogroup" aria-label="Способ оплаты">${cards.map((c,i)=>way(`saved:${c.id}`,ONLINE.bank_card[1],c.title,'сохранена',!i)).join('')}${canSave?way('bank_card',ONLINE.bank_card[1],cards.length?'Другая карта':'Банковская карта','',!cards.length):''}${way('',ONLINE.sbp[1],'СБП и другие','',!cards.length&&!canSave)}</div>${canSave?'<label class="pm-save mf-save"><input type="checkbox" name="pay-save"><span>Запомнить карту, чтобы не вводить ее заново</span></label>':''}`;};
 // 10.12.2026: one radio list for a payment outside the plan (deposit top-up).
-export const savedCardsField=(cards,{canSave=true}={})=>`<div class="pm-online topup-ways" role="radiogroup" aria-label="Способ оплаты">${cards.map((c,i)=>`<label class="pm-way pm-saved"><input type="radio" name="pay-way" value="saved:${esc(c.id)}"${i?'':' checked'}><span class="pm-icon" aria-hidden="true">${ONLINE.bank_card[1]}</span><span>${esc(c.title)}<small>сохранена</small></span></label>`).join('')}${canSave?`<label class="pm-way"><input type="radio" name="pay-way" value="bank_card"${cards.length?'':' checked'}><span class="pm-icon" aria-hidden="true">${ONLINE.bank_card[1]}</span><span>${cards.length?'Другая карта':'Банковская карта'}</span></label>`:''}<label class="pm-way"><input type="radio" name="pay-way" value=""${cards.length||canSave?'':' checked'}><span class="pm-icon" aria-hidden="true">${ONLINE.sbp[1]}</span><span>СБП и другие</span></label></div>${canSave?'<label class="pm-save"><input type="checkbox" name="pay-save"> Запомнить карту — в следующий раз не вводить её заново</label>':''}`;
+export const savedCardsField=(cards,{canSave=true}={})=>mk()?mkCards(cards,canSave):`<div class="pm-online topup-ways" role="radiogroup" aria-label="Способ оплаты">${cards.map((c,i)=>`<label class="pm-way pm-saved"><input type="radio" name="pay-way" value="saved:${esc(c.id)}"${i?'':' checked'}><span class="pm-icon" aria-hidden="true">${ONLINE.bank_card[1]}</span><span>${esc(c.title)}<small>сохранена</small></span></label>`).join('')}${canSave?`<label class="pm-way"><input type="radio" name="pay-way" value="bank_card"${cards.length?'':' checked'}><span class="pm-icon" aria-hidden="true">${ONLINE.bank_card[1]}</span><span>${cards.length?'Другая карта':'Банковская карта'}</span></label>`:''}<label class="pm-way"><input type="radio" name="pay-way" value=""${cards.length||canSave?'':' checked'}><span class="pm-icon" aria-hidden="true">${ONLINE.sbp[1]}</span><span>СБП и другие</span></label></div>${canSave?'<label class="pm-save"><input type="checkbox" name="pay-save"> Запомнить карту — в следующий раз не вводить ее заново</label>':''}`;
 export function savedCardsChoice(form){const v=form.querySelector('[name=pay-way]:checked')?.value||'';if(v.startsWith('saved:'))return {method:null,extra:{savedMethodId:v.slice(6)}};if(v==='bank_card')return {method:'bank_card',extra:form.elements['pay-save']?.checked?{saveCard:true}:{}};return {method:null,extra:{}};}

@@ -1,0 +1,154 @@
+/* ТЗ 25.12.2026: оформление входа, кабинета клиента, администратора и владельца — та же система, что в макете кабинета тренера.
+   Старые стили лежат в @layer base, поэтому правила отсюда их перекрывают. Кабинет тренера — maket.css и maket-app.css. */
+html.sol{--cream:#f3f3f0;--paper:#fffffe;--olive:#650014;--olive-dark:#4a000f;--text:#363636;--muted:#6c6665;--line:#e3e0de;--soft:#f3f1ef;--accent:#ecdfe1;--accent-deep:#cfb3b9;--brown:#8a4a57;--error:#a1202c;--error-bg:#f9ecee;
+  --sol-display:P,FebPlayfair,Georgia,serif;--sol-ui:SolManrope,Manrope,Arial,sans-serif;
+  --sol-glass:linear-gradient(135deg,#ffffffeb,#ffffff96 60%,#ffffffcf);--sol-ruby:linear-gradient(125deg,#8d4253,#650014 48%,#590012 78%,#84303f);
+  --sol-shadow:inset 1px 1px 3px #fff,inset -1px -2px 4px #fff9,0 9px 24px -14px #31171c4d;
+  font-family:var(--sol-ui);background:#f3f3f0;color:var(--text)}
+html.sol body{background:#f3f3f0;font-family:var(--sol-ui);color:var(--text)}
+html.sol :is(button,input,select,textarea){font-family:var(--sol-ui)}
+html.sol :focus-visible{outline:2px solid #650014;outline-offset:2px}
+
+/* Снег только вверху, под содержимым */
+html.sol :is(.app-shell,.auth-min){position:relative;isolation:isolate}
+html.sol .winter{pointer-events:none;position:absolute;inset:0 0 auto;height:425px;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 74% 0%,#dfe5e9,transparent 58%),radial-gradient(ellipse at 0% 61%,#e0e5e7,transparent 56%),linear-gradient(165deg,#fbfcfd,#edf0f180);-webkit-mask-image:linear-gradient(#000 0%,#000 19%,transparent 62%);mask-image:linear-gradient(#000 0%,#000 19%,transparent 62%)}
+html.sol .winter svg{display:block;width:min(100%,460px);height:100%;margin-left:auto;fill:none;stroke:none;filter:drop-shadow(0 1px 1.2px #4c617031)}
+
+/* Заголовки */
+html.sol :is(h1,.greeting,.wizard-title,.page-heading h1){font-family:var(--sol-display);font-weight:400;letter-spacing:0;line-height:1.2;color:#363636}
+html.sol :is(h1,.page-heading h1,.greeting){font-size:clamp(27px,7vw,34px)}
+html.sol :is(.home-card>h2,.section-head h2,.dialog-head h2,.empty-state h2,.empty-state h3,.card>h2,.pf-group){font-family:var(--sol-display);font-weight:400;font-size:21px;letter-spacing:0;line-height:1.3}
+html.sol :is(.kpi-value,.home-money,.agenda-time,.detail-time,.quote-price,.wallet-balances .balance,.lc-sum){font-family:var(--sol-ui);letter-spacing:-.01em;color:#363636;font-variant-numeric:tabular-nums}
+html.sol :is(.eyebrow){color:#650014;letter-spacing:.09em}
+html.sol .chev{color:#650014}
+
+/* Шапка и нижняя панель */
+html.sol .app-header{background:none;border:0;min-height:0;padding:22px max(20px,3.5vw) 12px;flex-wrap:nowrap}
+html.sol .app-header .wordmark img{height:34px;width:auto;filter:brightness(0) opacity(.82)}
+html.sol .app-header .studio-label{border-color:#6500142e;color:#363636}
+html.sol .app-header .header-bell{margin-left:auto;display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border-radius:50%;position:relative;color:#363636;background:linear-gradient(138deg,#ffffffb8,#ffffff40 62%,#ffffff94);border:1px solid #fff;box-shadow:var(--sol-shadow)}
+html.sol .app-header .header-bell svg{width:20px;height:20px}
+html.sol :is(.staff-shell,.client-shell){padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+html.sol :is(.staff-shell,.client-shell) .app-header nav{position:fixed;order:0;left:50%;right:auto;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;width:min(434px,calc(100% - 24px));margin:0;padding:5px;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:visible;border:1px solid #fff;border-radius:34px;background:#f9f8f5c4;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:inset 1px 1px 3px #fff,0 8px 28px -8px #31171c38}
+html.sol :is(.staff-shell,.client-shell) .app-header nav a{flex:1;display:grid;place-items:center;min-height:48px;margin:0;padding:0;border:1px solid transparent;border-radius:30px;background:none;color:#363636;position:relative}
+html.sol :is(.staff-shell,.client-shell) .app-header nav a svg{display:block;width:24px;height:24px;stroke-width:1.5}
+html.sol :is(.staff-shell,.client-shell) .app-header nav a:is(.active,[aria-current=page]){color:#650014;border-color:#fff;background:linear-gradient(145deg,#fff,#f2eeec);box-shadow:inset 1px 1px 3px #fff,0 3px 8px #31171c1c}
+html.sol .dock-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.sol .counter{background:#650014;color:#fff}
+html.sol .app-header .counter{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;margin:0;padding:0 4px;border-radius:9px;font:500 10px/18px var(--sol-ui);text-align:center}
+html.sol .app-header nav .counter{top:3px;right:calc(50% - 25px)}
+html.sol .counter[hidden]{display:none}
+html.sol .app-footer{border-color:#6500141a;color:var(--muted)}
+
+/* Кнопки: бордо — подтвердить, прозрачное стекло — выбрать, контур — отменить */
+html.sol :is(button.primary,.button.primary,a.button.primary,.bk-card-actions a.primary,.lc-buy){background:var(--sol-ruby);color:#fff;border:0;border-radius:25px;font-weight:500;letter-spacing:.015em;box-shadow:inset 1px 1.5px 2.5px #ffffff70,inset -1px -1.5px 2px #ffffff40,0 7px 14px -7px #47101f8c}
+html.sol :is(button.primary,.button.primary,a.button.primary):hover:not(:disabled){background:linear-gradient(125deg,#994e5f,#73061b 48%,#650014 78%,#8f3b4a)}
+html.sol :is(button.secondary,a.button.secondary,.bk-card-actions a.secondary,.date-controls .secondary){background:var(--sol-glass);color:#363636;border:1px solid #fff;border-radius:25px;font-weight:500;box-shadow:inset 0 1px 2px #fff,0 0 0 1px #6500140f,0 5px 13px -8px #43262b61}
+html.sol :is(button.secondary,a.button.secondary):hover:not(:disabled){background:#fff}
+html.sol :is(button.secondary.danger,button.danger,#cancel-booking,.danger-outline){background:#ffffff80;color:#650014!important;border:1px solid #65001466;box-shadow:none}
+html.sol .danger-fill{background:#fff!important;color:#650014!important;border:1.5px solid #650014;box-shadow:none}
+html.sol :is(.text-button,.go,.link,a.text-button){color:#650014}
+html.sol :is(.back-btn,.close-btn,.icon-button){border-radius:50%;background:linear-gradient(138deg,#ffffffd6,#ffffff70 62%,#ffffffb5);border:1px solid #fff;box-shadow:var(--sol-shadow);color:#650014}
+html.sol button:disabled{opacity:.48}
+
+/* Карточки */
+html.sol :is(.card,.home-card,.kpi,.calendar-panel,.room-card,.room-tile,.chat-shell,.b-card,.session-card,.staff-card,.price-table,.sticky-save,.booking-row,.lc-item,.profile-card,.legal-doc,.doc-row,.auth-min form){background:var(--sol-glass);border:1px solid #fff;border-radius:24px;box-shadow:var(--sol-shadow)}
+html.sol :is(.doc-row,.booking-row,.lc-item,.session-card){border-radius:20px}
+html.sol .card .card{background:#ffffff80;box-shadow:none;border-color:#6500141a}
+html.sol .sticky-save{background:#f9f8f5e6;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.sol .kpi-alert{border-color:#65001433;background:linear-gradient(135deg,#fffffff0,#f8ecee)}
+html.sol .doc-row small{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-weight:400}
+
+/* Вкладки и переключатели */
+html.sol :is(.segmented,.settings-tabs,.tabs,.seg,.pp-switch){padding:4px;border:1px solid #fff;border-radius:26px;background:linear-gradient(135deg,#ffffffb0,#eeebe980 60%,#ffffff8c);box-shadow:inset 0 1px 4px #31171c14,0 5px 14px -11px #31171c57}
+html.sol :is(.segmented,.settings-tabs,.tabs,.seg,.pp-switch)>:is(button,a){border:1px solid transparent;border-radius:21px;background:none;color:#4b4545;font-weight:500;box-shadow:none}
+html.sol :is(.segmented,.settings-tabs,.tabs,.seg,.pp-switch)>:is(button,a):is([aria-selected=true],[aria-pressed=true],[aria-current],.active){color:#650014;border-color:#fff;background:linear-gradient(145deg,#fff,#f5f0ef);box-shadow:inset 1px 1px 2px #fff,0 3px 9px -3px #31171c33}
+html.sol .chip:is(.active,[aria-pressed=true],[aria-selected=true]){background:#650014;color:#fff;border-color:#650014}
+
+/* Поля */
+html.sol :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){background-color:#ffffffb8;border:1px solid #6500142b;border-radius:16px;color:#363636;box-shadow:inset 0 1px 3px #31171c0d}
+html.sol :is(input,select,textarea):focus{border-color:#650014;outline:2px solid #65001426;outline-offset:0}
+html.sol :is(input,textarea)::placeholder{color:#8b8584}
+html.sol :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:#650014}
+html.sol label{font-weight:500}
+
+/* Таблицы */
+html.sol :is(th,.price-row.head){color:var(--muted);font-weight:500}
+html.sol :is(td,th){border-color:#6500141a}
+html.sol tbody tr:hover{background:#ffffff80}
+
+/* Окна */
+html.sol dialog{border:1px solid #fff;border-radius:30px;background:radial-gradient(ellipse at 95% 0%,#fff,transparent 55%),linear-gradient(135deg,#fafaf8,#f3f2f0 56%,#faf9f9);box-shadow:0 24px 70px -18px #30152259;color:#363636}
+html.sol dialog::backdrop{background:#33303959;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+html.sol .dialog-head{border:0}
+html.sol :is(.detail-list div,.fields div){border-color:#6500141a}
+html.sol .detail-hero{background:var(--sol-ruby);color:#fff;border:0;border-radius:24px;padding:20px 22px}
+html.sol .detail-hero :is(h3,p,.eyebrow,.detail-time){color:#fff}
+html.sol .detail-hero .badge{background:#ffffff24;color:#fff;border:1px solid #ffffff80}
+
+/* Состояния */
+html.sol :is(.empty-state,.tc-empty){background:var(--sol-glass);border:1px solid #fff;border-radius:24px;box-shadow:var(--sol-shadow)}
+html.sol .error{background:#f9ecee;color:#7d0a1f;border:1px solid #65001433;border-radius:18px}
+html.sol :is(.success-message,.notice){border-radius:18px}
+html.sol .notice{background:#f7eff0;border:1px solid #65001421;color:#4b4545}
+html.sol #toast{background:#363636f0;color:#fff;border:1px solid #ffffff40;border-radius:22px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html.sol .badge{border-radius:14px;font-weight:500}
+
+/* Вход и регистрация */
+html.sol .auth-min{background:#f3f3f0}
+html.sol .auth-min .wordmark img{height:54px;filter:brightness(0) opacity(.82)}
+html.sol .auth-min .auth-copy h1{font-size:30px!important;font-weight:400;text-align:center;margin:0 0 20px}
+html.sol .auth-min form{padding:24px 20px}
+html.sol .auth-min .forgot-row .text-button{color:#650014}
+html.sol .auth-min a{color:#650014}
+
+/* Документы */
+html.sol .legal-doc{padding:20px}
+.doc-passport{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:0 0 18px;padding:16px 18px;border:1px solid #fff;border-radius:20px;background:linear-gradient(135deg,#ffffffe0,#ffffff8c)}
+.doc-passport div{display:block;min-width:0}.doc-passport dt{font-size:12px;color:#6c6665}.doc-passport dd{margin:3px 0 0;font-size:14px;overflow-wrap:anywhere}
+.doc-draft{display:block;margin:4px 0 14px}.doc-draft textarea{display:block;width:100%;margin-top:7px}.doc-now{margin-top:20px}
+@media(max-width:400px){.doc-passport{padding:14px;gap:12px}}
+html.sol .dock-label+.counter{z-index:1}
+html.sol .app-header nav a svg .tint{fill:currentColor;fill-opacity:.07}
+html.sol .app-header nav a svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+html.sol .app-header nav a svg [stroke=none]{fill:currentColor}
+html.sol h2{color:#363636}
+html.sol h2.capitalize,html.sol .capitalize{text-transform:none}html.sol .capitalize:first-letter{text-transform:uppercase}
+html.sol select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23650014' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:16px;text-overflow:ellipsis}
+html.sol #stand-bar select{border-radius:10px;border-color:#6f675e;background-color:#524b43;color:#fff;box-shadow:none;background-image:none;-webkit-appearance:auto;appearance:auto}
+html.sol .search-field{border:1px solid #6500142b;border-radius:22px;background:#ffffffb8;box-shadow:inset 0 1px 3px #31171c0d}
+html.sol .search-field:focus-within{border-color:#650014;outline:2px solid #65001426}
+html.sol .search-field input:is([type=search],[type=text],:not([type])){border:0;background:none;box-shadow:none;outline:0}
+html.sol .check-row:has(>input[type=checkbox]){flex-direction:row;align-items:center;gap:9px}html.sol .check-row>input[type=checkbox]{flex:none;width:19px;height:19px;min-height:0;margin:0}
+html.sol .shift-cta{border-radius:26px;background:var(--sol-ruby);box-shadow:inset 1px 1.5px 2.5px #ffffff70,inset -1px -1.5px 2px #ffffff40,0 7px 14px -7px #47101f8c}
+html.sol .journal-week .wd{background:linear-gradient(135deg,#ffffffe0,#ffffff8c);border-color:#fff;border-radius:18px}
+html.sol .journal-week .wd :is(strong,small){color:#363636}
+html.sol .journal-week .wd.is-today :is(strong,small){color:#650014}
+html.sol .journal-week .wd.is-on{background:var(--sol-ruby)}html.sol .journal-week .wd.is-on :is(strong,small){color:#fff}
+html.sol .sh-cell.is-today .sh-num{color:#650014}html.sol .jm-day.is-today{box-shadow:inset 0 0 0 1.5px #650014}html.sol .jm-day.is-on{background:#650014;color:#fff}
+html.sol .sc-day.is-today{border-color:#650014}
+html.sol .mn-list :is(li,.mn-op){border-left:0;border-right:0;border-radius:0;background:none;box-shadow:none}
+html.sol .jb-ev.is-reminded{border-color:#8a4a57;box-shadow:inset 0 0 0 1px #8a4a57}
+@media(max-width:560px){html.sol .jb-ev{padding-inline:4px}html.sol .jb-ev .jb-time{letter-spacing:-.045em}}
+html.sol .jm-day.is-weekend:not(.is-on){color:#363636}
+html.sol :is(.note,.attendees){background:#ffffff8c;border:1px solid #fff;border-radius:20px;box-shadow:inset 0 1px 3px #31171c0a}
+html.sol .note-internal{background:#f8eff0;border-color:#65001421}
+html.sol details>summary::after{background-color:#ffffffc9;border-radius:50%}
+html.sol .tech-note{background:#ffffff8c;border:1px solid #fff;border-radius:20px}
+html.sol .trainer-pill{background:#fff;border-color:#fff;color:#650014}
+html.sol .session-time{font-family:var(--sol-ui);font-variant-numeric:tabular-nums;letter-spacing:0}
+html.sol .doc-list{padding:4px 18px}
+html.sol .doc-list .doc-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin:0;padding:15px 0;text-align:left;background:none;border:0;border-top:1px solid #6500141a;border-radius:0;box-shadow:none}
+html.sol .doc-list .doc-row:first-child{border-top:0}
+html.sol #main .card h2{font-family:var(--sol-display);font-weight:400;font-size:21px;line-height:1.3;letter-spacing:0}
+html.sol .client-shell #main>section+section{margin-top:16px}
+html.sol .success-message{background:#ffffffb8;border:1px solid #fff;color:#363636;box-shadow:var(--sol-shadow)}
+@media(min-width:900px){html.sol .app-header{padding-top:26px}html.sol .winter{height:360px}}
+html.sol .lg.is-reminded,html.sol .lg.reminded,html.sol .lg[class*=remind]{border-color:#8a4a57;box-shadow:inset 0 0 0 1px #8a4a57}
+@media(min-width:900px){html.sol :is(.seg,.seg-scroll,.settings-tabs,.segmented){max-width:100%;width:fit-content}}
+/* «Новости студии» у клиента: та же лента, что у тренера */
+html.sol .hl-row{margin:0 0 20px;padding:0;background:none;border:0;box-shadow:none}html.sol .hl-row[hidden]{display:none}html.sol .hl-row h2{margin:0 0 12px}
+html.sol .hl-strip{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:3px 0 6px}html.sol .hl-strip>button{flex:0 0 76px;min-width:0;padding:0;margin:0;background:none!important;border:0;box-shadow:none;color:inherit!important;font-size:12px;font-weight:400;text-align:center}
+html.sol .hl-strip>button>span{display:block;width:72px;height:72px;margin:0 auto 7px;padding:3px;border-radius:50%;border:2px solid #650014;background:#fff}html.sol .hl-strip>button.read>span{border-color:#d9d2d1}html.sol .hl-strip img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+html.sol .client-card-photo.is-letters{display:grid;place-items:center;font:400 26px/1 SolManrope,Arial;color:#650014;background:linear-gradient(135deg,#fff,#eadfe1)}
+html.sol .hl-row h2{font:400 24px/1.25 P,FebPlayfair,Georgia}

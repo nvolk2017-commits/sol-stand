@@ -1,0 +1,74 @@
+/* ТЗ 25.12.2026: дополнения к стилям прототипа для рабочего приложения. */
+html.mk a{color:inherit;text-decoration:none}
+html.mk .rent,html.mk .pass,html.mk .gift,html.mk .hallcard{display:block}
+html.mk #studio>summary:after,html.mk #studio>summary:before{display:none}
+html.mk #actions{position:relative}html.mk #actions a,html.mk #actions button{position:relative;display:grid;place-items:center}
+html.mk .counter{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;margin:0;padding:0 4px;border-radius:9px;background:#650014;color:#fff;font:10px/17px SolManrope,Arial;text-align:center;-webkit-text-stroke:0}
+html.mk .counter[hidden]{display:none}html.mk main>nav a{position:relative}html.mk main>nav .counter{top:3px;right:13%}
+html.mk .mk-load{display:flex;gap:12px;align-items:center;padding:22px}html.mk .mk-load i{width:18px;height:18px;border-radius:50%;border:1.5px solid #65001430;border-top-color:#650014;animation:mkspin .8s linear infinite}
+@keyframes mkspin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){html.mk .mk-load i{animation-duration:3s}}
+html.mk .mk-fail{padding:20px 22px}html.mk .mk-fail p{color:#650014}
+html.mk .mk-later td{padding:9px 0;text-align:center}html.mk .rules a{text-decoration:underline;text-underline-offset:3px}
+html.mk :focus-visible{outline:2px solid #650014;outline-offset:2px}
+html.mk [hidden]{display:none!important}
+/* общие мелочи */
+html.mk .mk-note{font:400 13px/1.65 SolManrope,Arial;color:#6a6163;margin:0 4px 16px}
+html.mk .mk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}html.mk body .mk-two>button{margin:0;width:100%}
+html.mk .mk-inline{display:flex;gap:8px;align-items:center;margin:10px 0}html.mk .mk-inline input{margin:0;min-width:0;flex:1}html.mk .mk-inline [data-f=rub]{flex:0 0 96px}html.mk .mk-inline>button{flex:none;margin:0;width:auto}
+html.mk .mk-wide,html.mk body .practiceSOL .mk-eye{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:12px 0}
+html.mk .mk-center{display:block;margin:16px auto}
+html.mk .mk-pre{white-space:pre-line}
+html.mk body .mk-check{display:flex;gap:12px;align-items:flex-start;line-height:1.5}html.mk .mk-check input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:#650014;box-shadow:none}html.mk .mk-check small{display:block;margin-top:5px}
+html.mk .mk-notes .is-new b{color:#650014}html.mk .mk-notes b{font-weight:500}html.mk .mk-notes small{white-space:normal}html.mk .mk-notes .mk-when{color:#8a7f82}
+html.mk body .solBox>h2,html.mk body .solBox h2.spaced{font:500 15px/1.5 SolManrope,Arial;color:#650014;margin:0 0 8px}html.mk body .solBox h2.spaced{margin-top:22px}
+html.mk .solBox .small,html.mk .solBox small{font-size:12px;line-height:1.6}
+html.mk .solBox .error,html.mk dialog .error,html.mk form .error{color:#650014;background:#6500140d;border:0;border-radius:14px;padding:11px 14px;margin:12px 0;font:400 13px/1.55 SolManrope,Arial}
+html.mk .steps{padding-left:20px;margin:8px 0;line-height:1.7;font-size:13px}
+/* чат */
+html.mk.in-chat body{overflow:hidden}html.mk .chat-mk{height:calc(var(--vvh,100dvh) - 28px)}
+html.mk .flow .composerSOL{position:relative}html.mk .flow .composerSOL textarea{flex:1;min-width:0;height:auto;max-height:120px;margin:0;padding:10px 0;background:none;border:0;box-shadow:none;outline:0;resize:none;font:400 16px/1.4 SolManrope,Arial;color:inherit}
+html.mk .composerSOL .error{position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);margin:0;background:#fbf4f4}
+html.mk .reminderSOL.is-due em{color:#650014}html.mk .reminderSOL .sbutton{display:block;text-align:center}
+html.mk .avatarSOL{object-fit:cover}
+html.mk main#solApp article .searchSOL{display:flex}html.mk .searchSOL svg{flex:none}html.mk main#solApp article .searchSOL input:focus-visible{outline:0}html.mk .searchSOL:focus-within{outline:2px solid #65001455}
+html.mk body main#solApp article .mk-inline>button{width:auto;flex:none;padding-inline:18px;margin:0}html.mk body main#solApp article .mk-inline>.arr{width:40px;padding:0}
+html.mk body .practiceSOL .mk-chips{display:flex;flex-wrap:wrap;gap:8px}html.mk body main#solApp article .mk-chips>button{width:auto;flex:none;padding:9px 15px}
+/* окна: две кнопки внизу, поля парами, журнал */
+html.mk #modal .dialog-footer{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;margin:18px 0 4px;padding:0;border:0;background:none;position:static}html.mk #modal .dialog-footer>:only-child{grid-column:1/-1}html.mk #modal .dialog-footer>button{margin:0;width:100%;min-height:46px}
+html.mk #modal .mk-two{margin:0}html.mk #modal .mk-two label{min-width:0}html.mk #modal .mk-two :is(input,select){width:100%;min-width:0}
+html.mk #modal .actions>:last-child:nth-child(odd){grid-column:1/-1}
+html.mk .mk-log{margin:14px 0}html.mk .mk-log b{font-weight:500}
+html.mk .cc-row{display:flex;align-items:center;gap:16px}html.mk .cc-row .stepper{display:flex;align-items:center;gap:12px;border:0;background:none}html.mk .cc-row output{font-size:22px;min-width:24px;text-align:center}
+html.mk #modal .late-change{border:0;padding:16px 18px;margin:14px 0;border-radius:22px;background:#6500140a;font-size:13px;line-height:1.6}
+html.mk #modal .check-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13px}html.mk .check-row input{width:20px;height:20px;flex:none;margin:0;accent-color:#650014;box-shadow:none}
+html.mk #slots>:not(button){grid-column:1/-1;flex:1 0 100%}
+html.mk .quote-price{font-size:20px;color:#650014}
+/* отметки посещения */
+html.mk .att-marks{list-style:none;margin:8px 0 0;padding:0}html.mk .att-marks li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}html.mk .att-pick{display:flex;gap:6px}
+/* история тренера */
+html.mk .tl-day{margin:0;padding:0;display:block}html.mk .tl-day-title{font:500 13px/1.5 SolManrope,Arial;color:#6a6163;margin:18px 4px 10px}
+html.mk .tl-card,html.mk .tl-list.card{border:0;padding:16px 18px;margin:0 0 12px;border-radius:24px}
+html.mk .tl-chip{background:#6500140d;color:#650014;border:0;border-radius:99px;font-size:11px;padding:4px 10px}html.mk .tl-num{background:#6500140f;color:#650014;border:0}
+html.mk .tl-list{list-style:none}
+/* фото */
+html.mk .ava-editor{display:grid;gap:14px;justify-items:center}html.mk .ava-preview .solMedallion{width:128px;height:128px;font-size:40px;object-fit:cover}html.mk .ava-actions{display:grid;gap:10px;width:100%}html.mk .ava-actions label{display:flex;align-items:center;justify-content:center;margin:0;min-height:46px;cursor:pointer}html.mk .ava-crop canvas{border-radius:28px}
+html.mk details>summary::after,html.mk details>summary::before{content:none}
+html.mk .mk-log>summary{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:10px 0;list-style:none;cursor:pointer}html.mk .mk-log>summary::after,html.mk .tl-archive>summary::after{content:"";width:8px;height:8px;border:solid #650014;border-width:0 1.4px 1.4px 0;transform:rotate(45deg);margin-right:8px;background:none;border-radius:0}html.mk .mk-log[open]>summary::after{transform:rotate(225deg)}
+html.mk #modal .notice{border:0;background:#6500140a;color:#4f4648;border-radius:20px;padding:14px 18px;font-size:13px;line-height:1.6}
+html.mk #modal .groupSOL{padding:18px;margin:16px 0}html.mk #modal .groupSOL>strong{display:block;margin-bottom:12px;font-size:14px}html.mk #modal #slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:3px;max-height:300px}
+html.mk body #modal #slots>button{background:linear-gradient(135deg,#fff,#f6f5f2)!important;color:#292526!important;margin:0;font-weight:400}html.mk body #modal #slots>button[aria-pressed=true]{background:linear-gradient(110deg,#e4d3d6,#f2e8e9)!important;color:#650014!important}
+html.mk #modal .solLink{display:block;margin:14px 0 0;font-size:12px}
+html.mk .tl-card>summary{display:grid;grid-template-columns:1fr;gap:8px;list-style:none;cursor:pointer;margin:0;padding:0;min-height:0;font-size:13px}html.mk .tl-sum-top,html.mk .tl-sum-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;grid-area:auto}html.mk .tl-sum-time{grid-area:auto;font-size:16px}html.mk .tl-chips{display:flex;gap:6px;flex-wrap:wrap}html.mk .tl-sum-meta{color:#6a6163}
+html.mk .tl-card.icebox>summary{position:relative;padding:0 34px 0 0;gap:7px;color:#4f4648}html.mk .tl-card.icebox>summary>b{font-weight:500;font-size:14px;color:#292526}html.mk .tl-card>summary>svg{position:absolute;right:4px;top:50%;width:15px;height:15px;color:#650014;translate:0 -50%;rotate:90deg}html.mk .tl-card[open]>summary>svg{rotate:-90deg}html.mk .tl-card[open]>summary{margin-bottom:14px}
+html.mk .tl-card em{justify-self:start;font-style:normal;font-size:11px;border-radius:99px;padding:4px 10px;background:#6500140d;color:#650014}html.mk .tl-card em.mk-ok{background:#e6efe9;color:#2f5a45}
+html.mk .mk-pay{display:flex;align-items:center;gap:6px;color:#650014;font-size:12px}html.mk .mk-pay.is-paid{color:#2f5a45}html.mk .mk-pay svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+html.mk .solBox button.solRow{width:100%;background:none!important;border:0;border-radius:0;box-shadow:none;text-align:left}
+html.mk .mk-devices{list-style:none;margin:0;padding:0}html.mk .mk-devices li{padding:12px 0;border-bottom:1px solid #6500140f;display:block}html.mk .mk-devices li:last-child{border:0}html.mk .mk-devices .entry-row{display:flex;justify-content:space-between;gap:10px;align-items:center}html.mk .mk-devices strong{font-weight:500}html.mk .badge{background:#6500140d;color:#650014;border:0;border-radius:99px;font-size:11px;font-weight:400;padding:3px 9px}
+html.mk .action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html.mk .legal-doc{font-size:13px;line-height:1.7}html.mk .legal-doc h2{font:500 14px/1.5 SolManrope,Arial;margin:18px 0 6px}html.mk .legal-doc ul{padding-left:18px}html.mk #modal .legal-doc{background:none;border:0;padding:0}html.mk .doc-passport dt{font-size:12px}html.mk .doc-passport dd{font-size:13px;text-align:left}
+html.mk #modal .legal-doc>:is(a.button,.secondary){display:flex;align-items:center;justify-content:center;width:100%;margin:14px 0 0;min-height:46px}
+html.mk .solField button svg{width:20px;height:20px}
+html.mk #modal .doc-now{margin-top:18px}html.mk body details.history>summary::after,html.mk body #modal details>summary::before{content:none!important}
+html.mk body main .solBox>h2,html.mk body main .solBox h2.spaced{font:500 15px/1.5 SolManrope,Arial!important;letter-spacing:0!important}
+html.mk .practiceSOL section.icebox.solBox{padding-top:20px;padding-bottom:20px}
+html.mk #modal .plans .payhead{margin:18px 0 10px;padding:0;background:none;box-shadow:none;border:0}html.mk #modal .plans .payhead h2{margin:0}html.mk #modal .plans .payhint{margin:0 0 14px}

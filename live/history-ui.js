@@ -1,5 +1,6 @@
 import {api,scoped} from './api.js';
-import {$,$$,esc,money,time,hoursText,plural,dateKey,statusText,paymentText,toast} from './ui.js';
+import {$,$$,esc,money,time,hoursText,plural,dateKey,statusText,paymentText,toast,mk,tidy} from './ui.js';
+import {payState,CHECK_SVG,CLOCK_SVG,arrow} from './maket.js';
 import {createAuditFormat} from './audit-format.js';
 import {correctionMark,correctionButtons} from './journal.js';
 
@@ -29,7 +30,7 @@ export async function mountTimeline(host,{path,zone,currency,onOpen,hint='Бро
     if(e.action==='booking.created'){title='Бронирование создано';
       extra=line(esc([slot(a),a.roomName].filter(Boolean).join(' · ')))+line(a.discountMinor>0?`Скидка ${money(a.discountMinor,currency)}: <s>${money((a.chargeMinor??a.amountMinor)+a.discountMinor,currency)}</s> ${money(a.chargeMinor??a.amountMinor,currency)}`:'');}
     else if(e.action==='booking.updated'){const moved=changed('startsAt');
-      title=moved?'Бронирование перенесено':changed('roomName')||changed('roomCode')?'Изменён зал':changed('discountMinor')&&(a.discountMinor||0)>(b.discountMinor||0)?'Применена скидка':'Бронирование изменено';
+      title=moved?'Бронирование перенесено':changed('roomName')||changed('roomCode')?'Изменен зал':changed('discountMinor')&&(a.discountMinor||0)>(b.discountMinor||0)?'Применена скидка':'Бронирование изменено';
       if(moved)extra=`<p class="tl-sum tl-move"><s>${esc(slot(b))}</s><span>${esc(slot(a))}</span></p>`;
       const skip=[...(moved?['startsAt','endsAt']:changed('durationMinutes')?['endsAt']:[]),'balanceDueMinor',...(changed('chargeMinor')?['amountMinor','priceMinor']:[])];rows=fmt.changes(drop(b,skip),drop(a,skip));}
     else if(e.action==='booking.payment'){const sub=a.subscription&&!b.subscription;title=sub?'Списание по абонементу':a.paymentStatus==='paid'?'Бронирование оплачено':'Оплата';
@@ -44,7 +45,9 @@ export async function mountTimeline(host,{path,zone,currency,onOpen,hint='Бро
     return `<li class="tl-ev is-numbered"><span class="tl-num" aria-hidden="true">${n}</span><div class="tl-ev-body"><strong>${esc(title)}</strong><p class="small muted">${esc(moment(e.createdAt))} · ${esc(who(e.actor))}</p>${extra}${diff(rows)}${correctionMark(e.correction,zone)}${correctionButtons(e)}</div></li>`;
   }
   const card=b=>{const price=b.chargeMinor??b.amountMinor,pay=b.status==='cancelled'&&!b.paidMinor&&!b.refundDueMinor?'':b.subscription&&!b.subscription.returned?'По абонементу':paymentText[b.paymentStatus]||'';
-    return `<details class="tl-card status-${esc(b.status)}"><summary><div class="tl-sum-top"><strong>${esc(b.roomName||b.roomCode)}</strong><span class="tl-chips"><span class="tl-chip st-${esc(b.status)}">${esc(statusText[b.status]||b.status)}</span>${pay?`<span class="tl-chip ${PAY_CLASS[b.paymentStatus]||''}">${esc(pay)}</span>`:''}</span></div>
+    const gross=b.status==='cancelled'&&!price&&b.amountMinor>0?`<s>${money(b.amountMinor,currency)}</s> `:b.discountMinor>0?`<s>${money(price+b.discountMinor,currency)}</s> `:'';
+    if(mk()){const [label,ok]=payState(b);return `<details class="tl-card icebox"><summary><b>${esc(b.roomName||b.roomCode)}</b><span>${time(b.startsAt,zone)}–${time(b.endsAt,zone)} · ${esc(hoursText(b.durationMinutes))}</span><span>${b.clientCount} ${plural(b.clientCount,'клиент','клиента','клиентов')}${b.clientNames?.length?`: ${esc(b.clientNames.join(', '))}`:''} · ${gross}${money(price,currency)}</span>${b.status==='confirmed'?'<em class="mk-ok">Подтверждено</em>':b.status==='cancelled'?'<em>Отменено</em>':b.status==='no_show'?'<em>Неявка</em>':''}${b.status==='cancelled'?'':`<span class="mk-pay${ok?' is-paid':''}">${ok?CHECK_SVG:CLOCK_SVG}${label}</span>`}${arrow()}</summary><ol class="tl-list">${b.events.map((e,i)=>bookingEvent(e,i+1)).join('')||'<li>Записей нет.</li>'}</ol><button type="button" class="sbutton mk-wide" data-booking="${esc(b.id)}">Открыть бронирование</button></details>`;}
+    return `<details class="tl-card${mk()?' icebox':''} status-${esc(b.status)}"><summary><div class="tl-sum-top"><strong>${esc(b.roomName||b.roomCode)}</strong><span class="tl-chips"><span class="tl-chip st-${esc(b.status)}">${esc(statusText[b.status]||b.status)}</span>${pay?`<span class="tl-chip ${PAY_CLASS[b.paymentStatus]||''}">${esc(pay)}</span>`:''}</span></div>
       <div class="tl-sum-time">${time(b.startsAt,zone)}–${time(b.endsAt,zone)} · ${esc(hoursText(b.durationMinutes))}</div>
       <div class="tl-sum-meta"><span>${b.clientCount} ${plural(b.clientCount,'клиент','клиента','клиентов')}${b.clientNames?.length?`: ${esc(b.clientNames.join(', '))}`:''}</span><span>${b.status==='cancelled'&&!price&&b.amountMinor>0?`<s class="muted">${money(b.amountMinor,currency)}</s> `:b.discountMinor>0?`<s class="muted">${money(price+b.discountMinor,currency)}</s> `:''}${money(price,currency)}</span>${b.giftDiscount?`<b class="gift-badge"><span class="gb-word">Скидка </span>${b.giftDiscount.percent}%</b>`:''}</div></summary>
       <ol class="tl-list">${b.events.map((e,i)=>bookingEvent(e,i+1)).join('')||'<li class="small muted">Записей нет.</li>'}</ol>
@@ -52,10 +55,10 @@ export async function mountTimeline(host,{path,zone,currency,onOpen,hint='Бро
   const group=(list,at,draw)=>{const days=new Map();for(const x of list){const k=dateKey(at(x),zone);if(!days.has(k))days.set(k,[]);days.get(k).push(x);}
     return [...days.keys()].sort().reverse().map(k=>`<section class="tl-day"><h3 class="tl-day-title">${esc(dayTitle(k))}</h3>${draw(days.get(k))}</section>`).join('');};
   const otherEvent=e=>`<li class="tl-ev"><span class="tl-dot" aria-hidden="true"></span><div class="tl-ev-body"><strong>${esc(e.label||'Запись старого формата')}</strong><p class="small muted">${time(e.createdAt,zone)} · ${esc(who(e.actor))}</p>${e.undo?line([e.undo.label?`«${esc(e.undo.label)}»`:'',e.undo.reason?`Причина: ${esc(e.undo.reason)}`:''].filter(Boolean).join(' · ')):diff(fmt.changes(e.before,e.after))}${correctionMark(e.correction,zone)}${correctionButtons(e)}</div></li>`;
-  const others=list=>group(list,e=>e.createdAt,l=>`<ol class="tl-list card">${l.map(otherEvent).join('')}</ol>`);
+  const others=list=>group(list,e=>e.createdAt,l=>`<ol class="tl-list card${mk()?' icebox':''}">${l.map(otherEvent).join('')}</ol>`);
 
   let r=await api(scoped(path)),tab='bookings';if(!host.isConnected)return;
-  host.innerHTML=`<div class="seg th-seg" role="tablist"><a role="tab" href="#" data-th="bookings" aria-selected="true">Бронирования</a><a role="tab" href="#" data-th="other" aria-selected="false">Другие действия</a></div><div data-th-body></div>`;
+  host.innerHTML=mk()?`<div class="mybook"><div class="bfilter" role="group" aria-label="История"><button type="button" data-th="bookings" aria-pressed="true">Бронирования</button><button type="button" data-th="other" aria-pressed="false">Другие действия</button></div></div><div data-th-body></div>`:`<div class="seg th-seg" role="tablist"><a role="tab" href="#" data-th="bookings" aria-selected="true">Бронирования</a><a role="tab" href="#" data-th="other" aria-selected="false">Другие действия</a></div><div data-th-body></div>`;
   const body=$('[data-th-body]',host);
   const draw=()=>{
     body.innerHTML=tab==='bookings'?r.bookings.length?`${group(r.bookings,b=>b.startsAt,l=>l.sort((x,y)=>Date.parse(x.startsAt)-Date.parse(y.startsAt)).map(card).join(''))}${r.nextCursor?'<button type="button" class="secondary" data-th-more>Показать более ранние</button>':''}`:`<p class="muted small th-empty">${esc(hint)}</p>`
@@ -65,6 +68,6 @@ export async function mountTimeline(host,{path,zone,currency,onOpen,hint='Бро
       try{const next=await api(scoped(`${path}?${new URLSearchParams({cursor:r.nextCursor})}`));if(!body.isConnected)return;const open=new Set($$('.tl-card[open] [data-booking]',body).map(x=>x.dataset.booking));r={...r,bookings:[...r.bookings,...next.bookings],nextCursor:next.nextCursor};draw();$$('.tl-card',body).forEach(c=>{if(open.has($('[data-booking]',c).dataset.booking))c.open=true;});}
       catch(error){toast(error.message);e.target.disabled=false;}});
   };
-  $$('[data-th]',host).forEach(a=>a.onclick=e=>{e.preventDefault();tab=a.dataset.th;$$('[data-th]',host).forEach(x=>x.setAttribute('aria-selected',String(x===a)));draw();});
+  $$('[data-th]',host).forEach(a=>a.onclick=e=>{e.preventDefault();tab=a.dataset.th;$$('[data-th]',host).forEach(x=>x.setAttribute(mk()?'aria-pressed':'aria-selected',String(x===a)));draw();});
   draw();
 }

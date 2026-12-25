@@ -2,7 +2,11 @@ export const $ = (s,root=document)=>root.querySelector(s);
 export const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
 export const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const key = () => crypto.randomUUID();
-export const money = (v,currency='RUB') => new Intl.NumberFormat('ru-RU',{style:'currency',currency,maximumFractionDigits:v%100?2:0}).format(Number(v||0)/100);
+// ТЗ 25.12.2026: суммы пишутся как «5 000 руб.» и не разрываются переносом.
+export const money = (v) => `${new Intl.NumberFormat('ru-RU',{minimumFractionDigits:v%100?2:0,maximumFractionDigits:v%100?2:0}).format(Number(v||0)/100).replace(/^(−|-)?(\d)\s(\d{3})(?!\d)/,'$1$2\u00a0$3').replace(/\s/g,'\u00a0')}\u00a0руб.`;
+// Тексты, которые прислал сервер (уведомления, напоминания): то же написание, что в интерфейсе.
+export const tidy = t => String(t??'').replace(/ё/g,'е').replace(/Ё/g,'Е').replace(/(\d)[,.]00(?=[\s\u00a0\u202f]*₽)/g,'$1').replace(/[\s\u00a0\u202f]*₽\.?/g,'\u00a0руб.');
+export const mk = () => document.documentElement.classList.contains('mk');
 export function dateKey(value=new Date(),zone='Europe/Moscow') { const p = new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)); return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-'); }
 export const addDays = (date,n)=>new Date(Date.parse(`${date}T12:00:00Z`)+n*864e5).toISOString().slice(0,10);
 export const time = (iso,zone)=>new Intl.DateTimeFormat('ru-RU',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(iso));
@@ -13,7 +17,7 @@ export function zonedISO(date,clock,zone) {
   for(let i=0;i<3;i++) { const dt=dateKey(new Date(guess),zone); const tm=time(new Date(guess),zone); guess += wall-Date.parse(`${dt}T${tm}:00Z`); }
   return new Date(guess).toISOString();
 }
-export const statusText = {confirmed:'Подтверждено',cancelled:'Отменено',completed:'Завершено',no_show:'Не пришёл'};
+export const statusText = {confirmed:'Подтверждено',cancelled:'Отменено',completed:'Завершено',no_show:'Не пришел'};
 export const paymentText = {awaiting:'Ожидает оплаты',partial:'Частично оплачено',paid:'Оплачено',refund_due:'К возврату',refunded:'Возвращено',none:'Нет к оплате'};
 export const methodText = {cash:'Наличные',card:'Карта',transfer:'Перевод',link:'По ссылке',deposit:'Депозит',cashback:'Кэшбэк',online:'Онлайн',external:'Вне приложения'};
 let toastTimer;
@@ -39,14 +43,14 @@ export function modal(title,content,{wide=false,onClose}={}) {
   // closing and reopening a modal dialog in the same moment stalls Safari on iPhone.
   const d=$('#modal'); finishModal();
   d.classList.toggle('wide',wide);
-  $('#dialog-body').innerHTML=`<header class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button type="button" class="icon-button close-btn" aria-label="Закрыть" data-close>${CLOSE_ICON}</button></header>${content}`;
+  $('#dialog-body').innerHTML=`<div class="dialog-head shead"><h2 id="dialog-title">${esc(title)}</h2><button type="button" class="icon-button close-btn sbutton" aria-label="Закрыть" data-close>${CLOSE_ICON}</button></div>${content}`;
   modalCleanup=onClose||null;
   // ТЗ 26.11.2026: a click on the dimmed background or Esc closes the window; if the
   // person typed something not saved yet, we ask first. Clicks inside never close it.
   modalDirty=false;
   const dirty=e=>{if(e.isTrusted&&e.target.closest?.('form'))modalDirty=true;};
   d.oninput=dirty;d.onchange=dirty;d.onsubmit=()=>{modalDirty=false;};
-  const mayClose=()=>!d.querySelector('[aria-busy="true"]')&&(!modalDirty||confirm('Закрыть окно? Несохранённые изменения пропадут.'));
+  const mayClose=()=>!d.querySelector('[aria-busy="true"]')&&(!modalDirty||confirm('Закрыть окно? Несохраненные изменения пропадут.'));
   const shut=()=>{finishModal();d.close();unpinPage();};
   d.onclose=()=>{if(!d.open){finishModal();unpinPage();}};
   $('[data-close]',d).onclick=()=>{if(mayClose())shut();};

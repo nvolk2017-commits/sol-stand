@@ -19,7 +19,7 @@ export function createAnalytics(ctx){
   const remember=()=>{try{localStorage.setItem('sol-analytics',JSON.stringify({tab:state.tab,compare:state.compare}));}catch{}};
   let generation=0,host=null;
 
-  // Change against the previous period: «+12 400 ₽ · +8,9%».
+  // Change against the previous period: «+12 400 руб. · +8,9%».
   const delta=(cur,prev,fmt=m)=>{if(!state.compare||cur==null||prev==null)return '';const d=cur-prev,p=prev?Math.round(1000*d/Math.abs(prev))/10:null;
     return `<span class="an-delta ${d>0?'up':d<0?'down':''}">${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))}${p!=null?` · ${d>0?'+':d<0?'−':''}${String(Math.abs(p)).replace('.',',')}%`:''}</span>`;};
   const card=(label,value,sub='',drill='')=>`<${drill?`button type="button" data-drill="${drill}"`:'div'} class="an-card${drill?' is-link':''}"><span class="an-label">${label}</span><strong class="an-value">${value}</strong>${sub?`<span class="an-sub">${sub}</span>`:''}</${drill?'button':'div'}>`;
@@ -88,12 +88,12 @@ export function createAnalytics(ctx){
         <div class="an-row an-total"><span>Всего поступлений</span><span>${m(mo.grossMinor)}</span></div><div class="an-row an-total"><span>За вычетом возвратов</span><span>${m(mo.netMinor)}${delta(mo.netMinor,pm.netMinor)}</span></div>
         <p class="small muted">Оплата депозитом, кэшбэком и абонементом сюда не входит: эти деньги уже учтены, когда их внесли.</p></section>
       <section class="card"><h2 class="card-label">Заработанная выручка</h2>
-        ${row('Проведённые аренды',m(e.rentalsMinor),delta(e.rentalsMinor,pe.rentalsMinor),'earned')}${row('Допродажи',m(e.extraMinor))}${row('Удержания при отменах',m(e.retainedMinor))}
+        ${row('Проведенные аренды',m(e.rentalsMinor),delta(e.rentalsMinor,pe.rentalsMinor),'earned')}${row('Допродажи',m(e.extraMinor))}${row('Удержания при отменах',m(e.retainedMinor))}
         <div class="an-row an-total"><span>Итого</span><span>${m(e.totalMinor)}${delta(e.totalMinor,pe.totalMinor)}</span></div>
         <p class="small muted">Включая оплату абонементом (по стоимости использованного времени), депозитом и смешанную. Будущие оплаченные брони и неиспользованные абонементы — не выручка.</p></section></div>
       <div class="an-cols"><section class="card"><h2 class="card-label">Финансовые остатки на ${esc(dayShort(b.asOf))}</h2>
         ${row('Депозиты тренеров',m(b.depositsMinor))}${row('Неиспользованные часы абонементов',m(b.unusedSubscriptionsMinor),' <span class="muted small">на сегодня</span>')}${row('Оплаченные будущие бронирования',m(b.futurePaidMinor))}${row('Остаток кэшбэка',m(b.cashbackMinor))}${row('Задолженность тренеров',m(b.debtsMinor),' <span class="muted small">на сегодня</span>')}</section>
-      <section class="card"><h2 class="card-label">Средние показатели</h2>${row('Поступления в день',m(a.moneyPerDayMinor))}${row('Выручка в день',m(a.earnedPerDayMinor))}${row('Стоимость часа аренды',m(a.earnedPerHourMinor))}<p class="small muted">Дней в расчёте: ${a.daysCounted}.</p>
+      <section class="card"><h2 class="card-label">Средние показатели</h2>${row('Поступления в день',m(a.moneyPerDayMinor))}${row('Выручка в день',m(a.earnedPerDayMinor))}${row('Стоимость часа аренды',m(a.earnedPerHourMinor))}<p class="small muted">Дней в расчете: ${a.daysCounted}.</p>
         <h2 class="card-label an-gap">Скидки и специальные условия</h2>${row('Всего скидок',m(d.discounts.totalMinor))}${row('По акциям и промокодам',m(d.discounts.promoMinor))}${row('Индивидуальные',m(d.discounts.manualMinor))}${row('Использованный кэшбэк',m(d.discounts.cashbackUsedMinor))}${row('Бесплатные и бартерные часы',h(d.discounts.freeMinutes))}${row('Технические замены',String(d.discounts.technicalSubstitutions))}
         ${d.discounts.byTrainer.length?`<details class="an-details"><summary>По тренерам · ${d.discounts.byTrainer.length}</summary>${table(['Тренер','Акции','Индивид.','Броней'],d.discounts.byTrainer.map(t=>`<tr><td>${t.trainerId?`<a href="#/trainers/${esc(t.trainerId)}">${esc(t.name)}${t.phone4?` · ${esc(t.phone4)}`:''}</a>`:esc(t.name)}</td><td>${m(t.promoMinor)}</td><td>${m(t.manualMinor)}</td><td>${t.bookings}</td></tr>`))}</details>`:''}</section></div>
       <section class="card"><h2 class="card-label">Отмены</h2><div class="an-grid an-grid-sm">${card('Отменено броней',String(d.cancellations.count),h(d.cancellations.minutes))}${card('Тренерами / сотрудниками',`${d.cancellations.byTrainer} / ${d.cancellations.byStaff}`)}${card('Удержания',m(d.cancellations.retainedMinor))}${card('Возвраты',m(d.cancellations.refundedMinor))}${card('Повторно забронировано',h(d.cancellations.rebookedMinutes))}</div></section>`;
@@ -102,7 +102,7 @@ export function createAnalytics(ctx){
   // ---- Залы + тепловые карты ----
   function rooms(d){
     return `<section class="card">${table(['Зал','Брони','Занято','Доступно','Загрузка','Выручка','Цена часа','Абонемент','Разовая'],d.rooms.list.map(r=>`<tr><td><strong>${esc(r.roomName)}</strong></td><td>${r.bookings}</td><td>${h(r.bookedMinutes)}</td><td>${h(r.openMinutes)}</td><td><span class="an-pill ${tone(r.percent)}">${pct(r.percent)}</span></td><td>${m(r.revenueMinor)}</td><td>${m(r.perHourMinor)}</td><td>${h(r.subscriptionMinutes)}</td><td>${h(r.oneTimeMinutes)}</td></tr>`))}
-      <p class="small muted">Загрузка = проведённые часы / доступное время зала с учётом графика, праздничных дней и закрытий. При технической замене часы — по фактическому залу.</p></section>${heatCard(d)}`;
+      <p class="small muted">Загрузка = проведенные часы / доступное время зала с учетом графика, праздничных дней и закрытий. При технической замене часы — по фактическому залу.</p></section>${heatCard(d)}`;
   }
   function heatCard(d,force){
     const mode=force||state.heatMode,codes=Object.keys(d.rooms.heat.rooms),slots=d.rooms.heat.slots,load=mode==='load',room=state.heatRoom;
@@ -111,10 +111,10 @@ export function createAnalytics(ctx){
       cells=WEEK.map((_,wd)=>slots.map((_,i)=>{let o=0,b=0;for(const c of list){const x=pick(c)?.[wd]?.[i];if(x){o+=x.open;b+=x.booked;}}return o?{p:Math.round(100*b/o)}:null;}));}
     else{const src=d.waitlist.heat[room]||d.waitlist.heat.ALL,first=d.rooms.heat.firstSlot;cells=WEEK.map((_,wd)=>slots.map((_,i)=>({n:src[wd][first+i]})));}
     const cls=c=>c==null?'t-off':load?tone(c.p):c.n>=4?'t-red':c.n>=1?'t-orange':'t-green';
-    return `<section class="card"><div class="an-heat-head"><h2 class="card-label">${force==='wait'?'Неудовлетворённый спрос':'Тепловая карта'}</h2>${force?'':`<div class="seg an-seg">${[['load','Загрузка'],['wait','Лист ожидания']].map(([k,l])=>`<a href="#" data-heat="${k}" aria-selected="${k===mode}">${l}</a>`).join('')}</div>`}
+    return `<section class="card"><div class="an-heat-head"><h2 class="card-label">${force==='wait'?'Неудовлетворенный спрос':'Тепловая карта'}</h2>${force?'':`<div class="seg an-seg">${[['load','Загрузка'],['wait','Лист ожидания']].map(([k,l])=>`<a href="#" data-heat="${k}" aria-selected="${k===mode}">${l}</a>`).join('')}</div>`}
       <select id="an-heat-room" aria-label="Зал"><option value="ALL">Все залы</option>${codes.map(c=>`<option value="${esc(c)}"${c===room?' selected':''}>${esc(d.rooms.roomNames[c]||c)}</option>`).join('')}</select></div>
       ${slots.length?`<div class="table-scroll"><table class="an-heat"><thead><tr><th></th>${WEEK.map(w=>`<th>${w}</th>`).join('')}</tr></thead><tbody>${slots.map((s,i)=>`<tr><th>${s}</th>${WEEK.map((_,wd)=>{const c=cells[wd][i];return `<td class="${cls(c)}">${c==null?'':load?`${c.p}%`:c.n||''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="muted small">Студия в этот период не работала.</p>'}
-      <p class="small muted">${load?'Зелёный — до 39%, оранжевый — 40–79%, красный — от 80% (высокий спрос, мест не хватает). Серый — зал закрыт.':'Число нереализованных заявок на это время: оранжевый — 1–3, красный — 4 и больше.'}</p></section>`;
+      <p class="small muted">${load?'Зеленый — до 39%, оранжевый — 40–79%, красный — от 80% (высокий спрос, мест не хватает). Серый — зал закрыт.':'Число нереализованных заявок на это время: оранжевый — 1–3, красный — 4 и больше.'}</p></section>`;
   }
 
   // ---- Тренеры ----
@@ -122,7 +122,7 @@ export function createAnalytics(ctx){
     const t=d.trainers,k=state.sort.key,dir=state.sort.dir;
     const list=t.rating.slice().sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):(a[k]-b[k]))*dir);
     const th=(key,label)=>`<button type="button" class="an-sort${key===k?' is-on':''}" data-sort="${key}">${label}${key===k?(dir<0?' ↓':' ↑'):''}</button>`;
-    return `<div class="an-grid">${card('Зарегистрировано',String(t.registered))}${card('Активные',String(t.active),'хотя бы одна проведённая аренда')}${card('Новые',String(t.new),'первая аренда в студии')}${card('Вернулись',String(t.returned),'после перерыва')}${card('Не бронировали',String(t.lost),'были в прошлом периоде')}${card('Возвращаемость',pct(t.retentionPercent),`из ${t.previous.active} тренеров прошлого периода`)}</div>
+    return `<div class="an-grid">${card('Зарегистрировано',String(t.registered))}${card('Активные',String(t.active),'хотя бы одна проведенная аренда')}${card('Новые',String(t.new),'первая аренда в студии')}${card('Вернулись',String(t.returned),'после перерыва')}${card('Не бронировали',String(t.lost),'были в прошлом периоде')}${card('Возвращаемость',pct(t.retentionPercent),`из ${t.previous.active} тренеров прошлого периода`)}</div>
       <section class="card"><h2 class="card-label">Рейтинг тренеров</h2>${table([th('name','Тренер'),th('minutes','Часы'),th('bookings','Брони'),th('moneyMinor','Поступления'),th('revenueMinor','Выручка'),th('deltaHours','Δ часов')],
         list.map(x=>`<tr class="an-link" data-href="#/trainers/${esc(x.trainerId)}"><td><a href="#/trainers/${esc(x.trainerId)}">${esc(x.name)}${x.phone4?` · ${esc(x.phone4)}`:''}</a>${x.isNew?' <span class="new-badge">NEW</span>':''}</td><td>${String(x.hours).replace('.',',')}</td><td>${x.bookings}</td><td>${m(x.moneyMinor)}</td><td>${m(x.revenueMinor)}</td><td class="${x.deltaHours>0?'up':x.deltaHours<0?'down':''}">${x.deltaHours>0?'+':''}${String(x.deltaHours).replace('.',',')}</td></tr>`),'an-rating')}</section>`;
   }
@@ -131,15 +131,15 @@ export function createAnalytics(ctx){
   function subs(d){
     const s=d.subscriptions,t=s.total;
     return `<div class="an-grid">${card('Продано',String(t.sold),m(t.soldMinor))}${card('Действуют',String(t.active))}${card('Куплено часов',h(t.boughtMinutes))}${card('Использовано',h(t.usedMinutes),m(t.usedValueMinor))}${card('Осталось',h(t.remainingMinutes),m(t.unusedValueMinor))}${card('Сгорело',h(t.burnedMinutes),m(t.burnedValueMinor))}</div>
-      <section class="card">${table(['Вид','Продано','Сумма','Действуют','Куплено','Использовано','Осталось','Сгорело','Остаток, ₽','Сгорело, ₽'],s.byType.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${x.sold}</td><td>${m(x.soldMinor)}</td><td>${x.active}</td><td>${h(x.boughtMinutes)}</td><td>${h(x.usedMinutes)}</td><td>${h(x.remainingMinutes)}</td><td>${h(x.burnedMinutes)}</td><td>${m(x.unusedValueMinor)}</td><td>${m(x.burnedValueMinor)}</td></tr>`))}
-      <p class="small muted">Стоимость времени — по цене конкретного абонемента: 12 ч за 10 700 ₽ — час 891,67 ₽. Сгоревшие часы показаны отдельно от выручки за аренды. Остатки и «действуют» — на сегодня.</p></section>`;
+      <section class="card">${table(['Вид','Продано','Сумма','Действуют','Куплено','Использовано','Осталось','Сгорело','Остаток, руб.','Сгорело, руб.'],s.byType.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${x.sold}</td><td>${m(x.soldMinor)}</td><td>${x.active}</td><td>${h(x.boughtMinutes)}</td><td>${h(x.usedMinutes)}</td><td>${h(x.remainingMinutes)}</td><td>${h(x.burnedMinutes)}</td><td>${m(x.unusedValueMinor)}</td><td>${m(x.burnedValueMinor)}</td></tr>`))}
+      <p class="small muted">Стоимость времени — по цене конкретного абонемента: 12 ч за 10 700 руб. — час 891,67 руб.. Сгоревшие часы показаны отдельно от выручки за аренды. Остатки и «действуют» — на сегодня.</p></section>`;
   }
 
   // ---- Лист ожидания ----
   function waitlist(d){
     const w=d.waitlist,grp=(title,list)=>`<section class="card"><h2 class="card-label">${title}</h2>${table(['','Заявок','Реализовано','Не реализовано','Часов не дали'],list.map(x=>`<tr><td>${esc(x.label)}</td><td>${x.requested}</td><td>${x.realized}</td><td>${x.unmet}</td><td>${h(x.unmetMinutes)}</td></tr>`))}</section>`;
     return `<div class="an-grid">${card('Тренеров в листе',String(w.trainers))}${card('Заявок',String(w.requests),`потребностей: ${w.needs}`)}${card('Запрошено часов',h(w.requestedMinutes))}${card('Реализовано',String(w.realized),`${h(w.providedMinutes)} · ${pct(w.realizedPercent)}`)}${card('Не реализовано',String(w.unmet),h(w.unmetMinutes))}${card('Недополучено',`≈ ${m(w.lostRevenueMinor)}`,'ориентировочно')}</div>
-      <div class="an-cols"><section class="card"><h2 class="card-label">Статусы заявок</h2>${w.statuses.map(s=>row(esc(s.label),String(s.count))).join('')}<p class="small muted">Ожидают в будущем: ${w.future}. Отказы тренера (${w.refused}) не считаются неудовлетворённым спросом. Несколько залов на одно занятие — одна потребность.</p></section>${grp('По залам',w.byRoom)}</div>
+      <div class="an-cols"><section class="card"><h2 class="card-label">Статусы заявок</h2>${w.statuses.map(s=>row(esc(s.label),String(s.count))).join('')}<p class="small muted">Ожидают в будущем: ${w.future}. Отказы тренера (${w.refused}) не считаются неудовлетворенным спросом. Несколько залов на одно занятие — одна потребность.</p></section>${grp('По залам',w.byRoom)}</div>
       <div class="an-cols">${grp('По дням недели',w.byWeekday)}${grp('По времени суток',w.byDaypart)}</div><div class="an-cols">${grp('По продолжительности',w.byDuration)}${grp('По тренерам',w.byTrainer.slice(0,30))}</div>
       ${heatCard(d,'wait')}`;
   }
@@ -149,7 +149,7 @@ export function createAnalytics(ctx){
     const x=d.extras;
     return `<div class="an-grid">${card('Сумма допродаж',m(x.revenueMinor))}${card('Продано товаров',`${x.quantity} шт`)}${card('Себестоимость',m(x.costMinor),x.costComplete?'':'у части продаж себестоимость не указана')}${card('Валовая прибыль',m(x.grossProfitMinor))}</div>
       <div class="an-cols"><section class="card"><h2 class="card-label">По товарам</h2>${table(['Товар','Шт','Выручка','Себестоимость','Прибыль'],x.byProduct.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.quantity}</td><td>${m(p.revenueMinor)}</td><td>${m(p.costMinor)}</td><td>${m(p.profitMinor)}</td></tr>`))}</section>
-      <section class="card"><h2 class="card-label">По администраторам</h2>${table(['Администратор','Шт','Сумма'],x.byAdmin.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.quantity}</td><td>${m(a.revenueMinor)}</td></tr>`))}<p class="small muted">Себестоимость товаров задаётся в «Настройки студии → Доп. продажи»; у каждой продажи сохраняется цена и себестоимость на момент продажи.</p></section></div>`;
+      <section class="card"><h2 class="card-label">По администраторам</h2>${table(['Администратор','Шт','Сумма'],x.byAdmin.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.quantity}</td><td>${m(a.revenueMinor)}</td></tr>`))}<p class="small muted">Себестоимость товаров задается в «Настройки студии → Доп. продажи»; у каждой продажи сохраняется цена и себестоимость на момент продажи.</p></section></div>`;
   }
 
   // ---- Расходы и финансовый результат ----
@@ -159,7 +159,7 @@ export function createAnalytics(ctx){
     return `${e.warning?`<p class="notice">${esc(e.warning)}</p>`:''}<div class="an-grid">${card('Денежные поступления',m(r.moneyInMinor))}${card('Денежные выплаты',m(r.moneyOutMinor),'расходы по дате оплаты, прочие расходы и зарплата из кассы')}${card('Чистый денежный поток',m(r.netCashFlowMinor),'не равен прибыли')}${card('Заработанная выручка',m(r.revenueMinor))}${card('Расходы периода',m(r.expensesMinor),`себестоимость товаров ${m(e.cogsMinor)} · амортизация ${m(e.amortizationMinor)}`)}${card('Управленческая прибыль',m(r.profitMinor),`рентабельность ${pct(r.marginPercent)}`)}${card('Точка безубыточности',m(r.breakEvenMinor),'выручка, при которой прибыль = 0')}</div>
       <div class="an-cols"><section class="card"><h2 class="card-label">Добавить расход</h2><form id="ex-form" class="compact-form an-ex-form">
         <label>Статья<select name="category">${CATS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
-        <div class="two-fields"><label>Сумма, ₽<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label><label>Дата оплаты<input name="paidOn" type="date" required value="${t}"></label></div>
+        <div class="two-fields"><label>Сумма, руб.<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label><label>Дата оплаты<input name="paidOn" type="date" required value="${t}"></label></div>
         <div class="two-fields"><label>Период с<input name="periodFrom" type="date" required value="${f}"></label><label>Период по<input name="periodTo" type="date" required value="${t}"></label></div>
         <div class="two-fields"><label>Тип<select name="kind"><option value="opex">Операционный расход</option><option value="capex">Капитальное вложение</option></select></label><label id="ex-amort" hidden>Амортизация, мес.<input name="amort" type="number" min="1" max="240" value="36"></label></div>
         <label>Комментарий<input name="note" maxlength="500"></label><div id="ex-error" class="error" hidden></div><button class="primary" type="submit">Добавить расход</button>
@@ -178,7 +178,7 @@ export function createAnalytics(ctx){
       f.onsubmit=async e=>{e.preventDefault();busy(f,true);clearError($('#ex-error'));const capex=f.elements.kind.value==='capex';
         try{await api(scoped('/expenses'),{method:'POST',body:{category:f.elements.category.value,kind:f.elements.kind.value,amountMinor:Math.round(Number(f.elements.amount.value)*100),paidOn:f.elements.paidOn.value,periodFrom:f.elements.periodFrom.value,periodTo:f.elements.periodTo.value,...(capex?{amortizationMonths:Number(f.elements.amort.value)||36}:{}),...(f.elements.note.value.trim()?{note:f.elements.note.value.trim()}:{})}});toast('Расход добавлен.');reload();}
         catch(error){errorBox($('#ex-error'),error);if(f.isConnected)busy(f,false);}};
-      $$('[data-del-exp]',body).forEach(b=>b.onclick=async()=>{if(!confirm('Удалить расход?'))return;try{await api(scoped(`/expenses/${b.dataset.delExp}`),{method:'DELETE'});toast('Расход удалён.');reload();}catch(e){toast(e.message);}});}
+      $$('[data-del-exp]',body).forEach(b=>b.onclick=async()=>{if(!confirm('Удалить расход?'))return;try{await api(scoped(`/expenses/${b.dataset.delExp}`),{method:'DELETE'});toast('Расход удален.');reload();}catch(e){toast(e.message);}});}
   }
   const reload=async()=>{try{state.data=await api(scoped(`/owner-analytics?${new URLSearchParams({from:state.from,to:state.to,compare:'1'})}`));draw();}catch(e){toast(e.message);}};
 
@@ -193,7 +193,7 @@ export function createAnalytics(ctx){
 
   function plansModal(d){
     const p=d.plans;
-    modal('Планы месяца',`<form id="pl-form" class="compact-form"><label>Месяц<input name="month" type="month" value="${p.month}" required></label><label>Денежные поступления, ₽<input name="money" type="number" min="0" step="1" value="${p.money.plan!=null?p.money.plan/100:''}" placeholder="не задан"></label><label>Допродажи, ₽<input name="extra" type="number" min="0" step="1" value="${p.extra.plan!=null?p.extra.plan/100:''}" placeholder="не задан"></label><div id="pl-error" class="error" hidden></div><div class="dialog-footer"><button type="button" class="secondary" id="pl-cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></div></form>`);
+    modal('Планы месяца',`<form id="pl-form" class="compact-form"><label>Месяц<input name="month" type="month" value="${p.month}" required></label><label>Денежные поступления, руб.<input name="money" type="number" min="0" step="1" value="${p.money.plan!=null?p.money.plan/100:''}" placeholder="не задан"></label><label>Допродажи, руб.<input name="extra" type="number" min="0" step="1" value="${p.extra.plan!=null?p.extra.plan/100:''}" placeholder="не задан"></label><div id="pl-error" class="error" hidden></div><div class="dialog-footer"><button type="button" class="secondary" id="pl-cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></div></form>`);
     $('#pl-cancel').onclick=closeModal;
     $('#pl-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,v=x=>x===''?null:Math.round(Number(x)*100);busy(f,true);
       try{await api(scoped('/plans'),{method:'PUT',body:{month:f.elements.month.value,moneyMinor:v(f.elements.money.value),extraMinor:v(f.elements.extra.value)}});closeModal();toast('Планы сохранены.');reload();}
@@ -207,7 +207,7 @@ export function createAnalytics(ctx){
     let s;try{s=await api(scoped(`/owner-analytics/month?month=${month}`));}catch(e){$('#dialog-body').insertAdjacentHTML('beforeend',`<div class="error">${esc(e.message)}</div>`);return;}
     const [y,mo]=month.split('-'),name=`${['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'][Number(mo)-1]} ${y}`;
     const who=t=>t?`${t.name}${t.phone4?` · ${t.phone4}`:''}`:'—';
-    const lines=fin=>[`SÕL · итоги: ${name}${s.partial?' (месяц ещё идёт)':''}`,
+    const lines=fin=>[`SÕL · итоги: ${name}${s.partial?' (месяц еще идет)':''}`,
       ...(fin?[`Денежные поступления: ${m(s.money)}`,`Заработанная выручка: ${m(s.earned)}`,`Средняя выручка в день: ${m(s.earnedPerDay)}`]:[]),
       `Проведено часов: ${String(s.hours).replace('.',',')}${s.hoursGrowthPercent!=null?` (${s.hoursGrowthPercent>0?'+':''}${String(s.hoursGrowthPercent).replace('.',',')}% к прошлому месяцу)`:''}`,
       `Самый активный тренер: ${who(s.mostActiveTrainer)}`,...(fin?[`Больше всего поступлений: ${who(s.topMoneyTrainer)}`]:[]),
