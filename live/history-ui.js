@@ -1,6 +1,7 @@
 import {api,scoped} from './api.js';
 import {$,$$,esc,money,time,hoursText,plural,dateKey,statusText,paymentText,toast} from './ui.js';
 import {createAuditFormat} from './audit-format.js';
+import {correctionMark,correctionButtons} from './journal.js';
 
 // ТЗ 17.12.2026 and 24.12.2026: «История» — one view for the trainer's profile and for the trainer's card seen by staff.
 // «Бронирования»: one card per rental under its present date, with everything that happened to it in order.
@@ -37,9 +38,10 @@ export async function mountTimeline(host,{path,zone,currency,onOpen,hint='Бро
       extra=line(esc([start?before(start,e.createdAt):'',reason||(typeof a.reason==='string'?a.reason:'')].filter(Boolean).join(' · ')))+line((a.chargeMinor||0)>0?`Удержано ${money(a.chargeMinor,currency)}`:'')+line((a.refundDueMinor||0)>0?`К возврату ${money(a.refundDueMinor,currency)}`:'');}
     else if(e.action==='booking.refund'){title='Возврат денег';const back=(b.paidMinor||0)-(a.paidMinor||0);extra=line(back>0?money(back,currency):'');rows=only('refundDueMinor');}
     else if(e.action==='booking.no_show'){title='Отмечена неявка';extra=line((a.chargeMinor||0)>0?`Удержано ${money(a.chargeMinor,currency)}`:'');}
+    else if(e.undo){title=e.label||'Запись исправлена';extra=line(e.undo.label?`«${esc(e.undo.label)}»`:'')+line(e.undo.reason?`Причина: ${esc(e.undo.reason)}`:'');}
     else if(e.action==='booking.completed')title='Аренда завершена';
     else rows=fmt.changes(b,a);
-    return `<li class="tl-ev is-numbered"><span class="tl-num" aria-hidden="true">${n}</span><div class="tl-ev-body"><strong>${esc(title)}</strong><p class="small muted">${esc(moment(e.createdAt))} · ${esc(who(e.actor))}</p>${extra}${diff(rows)}</div></li>`;
+    return `<li class="tl-ev is-numbered"><span class="tl-num" aria-hidden="true">${n}</span><div class="tl-ev-body"><strong>${esc(title)}</strong><p class="small muted">${esc(moment(e.createdAt))} · ${esc(who(e.actor))}</p>${extra}${diff(rows)}${correctionMark(e.correction,zone)}${correctionButtons(e)}</div></li>`;
   }
   const card=b=>{const price=b.chargeMinor??b.amountMinor,pay=b.status==='cancelled'&&!b.paidMinor&&!b.refundDueMinor?'':b.subscription&&!b.subscription.returned?'По абонементу':paymentText[b.paymentStatus]||'';
     return `<details class="tl-card status-${esc(b.status)}"><summary><div class="tl-sum-top"><strong>${esc(b.roomName||b.roomCode)}</strong><span class="tl-chips"><span class="tl-chip st-${esc(b.status)}">${esc(statusText[b.status]||b.status)}</span>${pay?`<span class="tl-chip ${PAY_CLASS[b.paymentStatus]||''}">${esc(pay)}</span>`:''}</span></div>
@@ -49,7 +51,7 @@ export async function mountTimeline(host,{path,zone,currency,onOpen,hint='Бро
       <button type="button" class="text-button small" data-booking="${esc(b.id)}">Открыть бронь</button></details>`;};
   const group=(list,at,draw)=>{const days=new Map();for(const x of list){const k=dateKey(at(x),zone);if(!days.has(k))days.set(k,[]);days.get(k).push(x);}
     return [...days.keys()].sort().reverse().map(k=>`<section class="tl-day"><h3 class="tl-day-title">${esc(dayTitle(k))}</h3>${draw(days.get(k))}</section>`).join('');};
-  const otherEvent=e=>`<li class="tl-ev"><span class="tl-dot" aria-hidden="true"></span><div class="tl-ev-body"><strong>${esc(e.label||'Запись старого формата')}</strong><p class="small muted">${time(e.createdAt,zone)} · ${esc(who(e.actor))}</p>${diff(fmt.changes(e.before,e.after))}</div></li>`;
+  const otherEvent=e=>`<li class="tl-ev"><span class="tl-dot" aria-hidden="true"></span><div class="tl-ev-body"><strong>${esc(e.label||'Запись старого формата')}</strong><p class="small muted">${time(e.createdAt,zone)} · ${esc(who(e.actor))}</p>${e.undo?line([e.undo.label?`«${esc(e.undo.label)}»`:'',e.undo.reason?`Причина: ${esc(e.undo.reason)}`:''].filter(Boolean).join(' · ')):diff(fmt.changes(e.before,e.after))}${correctionMark(e.correction,zone)}${correctionButtons(e)}</div></li>`;
   const others=list=>group(list,e=>e.createdAt,l=>`<ol class="tl-list card">${l.map(otherEvent).join('')}</ol>`);
 
   let r=await api(scoped(path)),tab='bookings';if(!host.isConnected)return;

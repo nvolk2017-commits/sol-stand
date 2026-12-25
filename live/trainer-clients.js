@@ -1,6 +1,5 @@
 import {api,scoped,uploadJpeg} from './api.js';
-import {$,$$,esc,toast,modal,closeModal,errorBox,clearError,busy,fullDate,time,plural,avatarHtml,money} from './ui.js';
-import {qrSvg,qrPng} from './qr.js';
+import {$,$$,esc,toast,modal,closeModal,errorBox,clearError,busy,fullDate,time,plural,avatarHtml} from './ui.js';
 
 // Stage 10: a trainer's clients — personal link, list, requests, and who
 // comes to a rental (at most the booking's client count).
@@ -12,44 +11,13 @@ export function createTrainerClients(ctx){
   // small window, never on the page), requests, the list with photos; a client
   // opens on their card. «Анкета для клиентов» is its own subsection.
   let cache=null;
-  // ТЗ 01.12.2026: a link and a QR code for a client to pay the studio online.
-  const STATUS={open:'Ожидает оплаты',paid:'Оплачено'};
-  async function loadPayLinks(){const box=$('#pay-links-list');if(!box)return;
-    try{const r=await api(scoped('/client-payment-links'));if(!box.isConnected)return;
-      box.innerHTML=r.links.length?`<ul class="pay-link-list">${r.links.slice(0,20).map(l=>`<li class="pay-link-row is-${esc(l.status)}"><span><strong>${money(l.amountMinor,ctx.config.currencyCode)}</strong><span class="small muted">${l.clientName?`${esc(l.clientName)} · `:''}${esc(fullDate(l.createdAt,zone))}${l.comment?` · ${esc(l.comment)}`:''}</span></span><span class="badge ${l.status==='paid'?'payment-paid':'payment-awaiting'}">${STATUS[l.status]||esc(l.status)}</span>${l.status==='open'?`<button type="button" class="text-button small" data-revoke="${esc(l.id)}">Отменить</button>`:''}</li>`).join('')}</ul>`:'<p class="small muted">Ссылок пока нет.</p>';
-      $$('[data-revoke]',box).forEach(b=>b.onclick=async()=>{if(!confirm('Отменить ссылку? По ней больше нельзя будет оплатить.'))return;try{await api(scoped(`/client-payment-links/${b.dataset.revoke}`),{method:'DELETE'});toast('Ссылка отменена.');loadPayLinks();}catch(e){toast(e.message);}});}
-    catch(e){box.innerHTML=`<p class="small error">${esc(e.message)}</p>`;}}
-  async function newPayLink(){
-    let clients=[];try{const r=await api(scoped('/clients'));clients=r.clients||[];}catch{}
-    modal('Ссылка на оплату',`<form id="pl-form" class="compact-form"><label>Сумма, ₽<input name="amount" type="number" inputmode="decimal" min="1" step="1" required></label>
-      <label>Клиент <span class="optional">необязательно</span><select name="clientId"><option value="">Не выбран</option>${clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
-      <label>За что <span class="optional">необязательно</span><input name="comment" maxlength="200" placeholder="Например: персональная тренировка"></label>
-      <p class="small muted">Оплата поступит на счёт студии SÕL. Вам придёт уведомление, когда клиент оплатит.</p><div id="pl-error" class="error" hidden></div>
-      <div class="dialog-footer"><button type="button" class="secondary" id="pl-cancel">Отмена</button><button type="submit" class="primary">Создать</button></div></form>`);
-    $('#pl-cancel').onclick=closeModal;
-    $('#pl-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;busy(f,true);clearError($('#pl-error'));
-      try{const r=await api(scoped('/client-payment-links'),{method:'POST',body:{amountMinor:Math.round(Number(f.elements.amount.value)*100),...(f.elements.clientId.value?{clientId:f.elements.clientId.value}:{}),...(f.elements.comment.value.trim()?{comment:f.elements.comment.value.trim()}:{})}});
-        showPayLink(r);loadPayLinks();}
-      catch(error){errorBox($('#pl-error'),error);if(f.isConnected)busy(f,false);}};
-  }
-  function showPayLink(r){
-    modal('Ссылка готова',`<div class="pay-link-done"><p class="pay-link-sum">${money(r.amountMinor,ctx.config.currencyCode)}</p><div class="pay-link-qr">${qrSvg(r.url,{px:220})}</div>
-      <p class="small muted">Покажите QR-код клиенту или отправьте ссылку в любом мессенджере.</p><input class="pay-link-url" value="${esc(r.url)}" readonly aria-label="Ссылка на оплату">
-      <div class="dialog-footer"><button type="button" class="secondary" id="pl-save">Сохранить QR</button><button type="button" class="secondary" id="pl-share">Отправить</button><button type="button" class="primary" id="pl-copy">Скопировать ссылку</button></div></div>`);
-    $('#pl-copy').onclick=async()=>{try{await navigator.clipboard.writeText(r.url);toast('Ссылка скопирована.');}catch{$('.pay-link-url').select();toast('Скопируйте ссылку из поля.');}};
-    $('#pl-share').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Оплата в SÕL',text:`Оплата ${money(r.amountMinor,ctx.config.currencyCode)}`,url:r.url});}catch{}}else $('#pl-copy').click();};
-    $('#pl-save').onclick=async()=>{const a=document.createElement('a');a.href=await qrPng(r.url);a.download='SOL-oplata-QR.png';document.body.appendChild(a);a.click();a.remove();};
-  }
   async function page(container){
     container.innerHTML=`<section class="page-heading"><div><h1>Мои клиенты</h1></div></section>
       <div class="clients-tools"><label class="search-field"><span class="sr-only">Поиск клиента</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="client-search" placeholder="Поиск по имени или телефону" autocomplete="off" enterkeyhint="search"></label>
       <button type="button" class="primary" id="invite-client">Пригласить клиента</button></div>
       <div id="trainer-clients"><p role="status">Загружаем…</p></div>
-      <section class="card pay-links" id="pay-links"><div class="section-head"><h2>Оплата от клиентов</h2><button type="button" class="primary small" id="pay-link-new">Создать ссылку на оплату</button></div>
-        <p class="small muted">Клиент платит онлайн напрямую студии SÕL — по ссылке или QR-коду. Деньги поступают на счёт студии, здесь виден статус.</p><div id="pay-links-list"><p role="status" class="small muted">Загружаем…</p></div></section>
       <section class="card row-card"><a class="row-link" href="#/anketa"><span><strong>Анкета для клиентов</strong><span class="small muted row-hint">Как вас видят в каталоге тренеров</span></span><span class="chev" aria-hidden="true">›</span></a></section>`;
     $('#invite-client').onclick=()=>invite(container);
-    $('#pay-link-new').onclick=()=>newPayLink();loadPayLinks();
     let r;try{r=cache=await api(scoped('/clients'));}catch(e){$('#trainer-clients').innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;return;}
     const host=$('#trainer-clients');if(!host)return;
     const row=c=>`<a class="client-row" href="#/clients/${esc(c.id)}" data-search="${esc(`${c.name} ${c.phone} ${c.email}`.toLowerCase())}">${avatarHtml(c.avatar,c.name)}<span class="client-row-text"><strong>${esc(c.name)}</strong><span class="small muted">${c.sessions?`${c.sessions} ${plural(c.sessions,'занятие','занятия','занятий')}`:'Ещё не было занятий'}${c.phone?` · ${esc(c.phone)}`:''}</span></span><span class="chev" aria-hidden="true">›</span></a>`;

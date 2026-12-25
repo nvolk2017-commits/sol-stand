@@ -12,6 +12,7 @@ import {createShifts} from './shifts.js';
 import {createWallet} from './wallet.js';
 import {createCabinet} from './cabinet.js';
 import {createAdmin} from './admin.js';
+import {createJournal} from './journal.js';
 import {createFinance} from './finance-ui.js';
 import {createOwner} from './owner.js';
 import {createAnalytics} from './analytics-ui.js';
@@ -146,7 +147,7 @@ async function signedIn(session){
   const config=await api(scoped('/booking-config'),{quietAuth:true});
   let trainers=[];if(config.capabilities.manageAll||session.membership.roles.some(r=>(typeof r==='string'?r:r.code)==='owner')){trainers=(await api(scoped('/trainers'),{quietAuth:true})).trainers;}else trainers=[session.user];
   rememberIdentity(session.user.id);Object.assign(ctx,{session,config,trainers});
-  calendar=createCalendar(ctx);bookingUI=createBookingUI(ctx);communication=createCommunication(ctx);subscriptions=ctx.subscriptionsUI=createSubscriptions(ctx);walletUI=ctx.walletUI=createWallet(ctx);ctx.online=createOnline(ctx);cabinet=createCabinet(ctx);adminUI=createAdmin(ctx);ctx.residencyUI=createResidencyUI(ctx);ownerUI=createOwner(ctx);ctx.templates=createTemplates(ctx);ctx.trainerClients=createTrainerClients(ctx);ctx.trainerCalendar=config.capabilities.manageAll?null:createTrainerCalendar(ctx);ctx.waitlist=createWaitlist(ctx);ctx.lists=createLists(ctx);ctx.kiosk=config.capabilities.manageAll?createKiosk(ctx):null;ctx.luchi=config.capabilities.manageAll?null:createLuchi({role:'trainer',zone:config.studio.timezone,currency:config.currencyCode,openBooking:id=>ctx.openDetail(id)});
+  ctx.journal=createJournal(ctx);calendar=createCalendar(ctx);bookingUI=createBookingUI(ctx);communication=createCommunication(ctx);subscriptions=ctx.subscriptionsUI=createSubscriptions(ctx);walletUI=ctx.walletUI=createWallet(ctx);ctx.online=createOnline(ctx);cabinet=createCabinet(ctx);adminUI=createAdmin(ctx);ctx.residencyUI=createResidencyUI(ctx);ownerUI=createOwner(ctx);ctx.templates=createTemplates(ctx);ctx.trainerClients=createTrainerClients(ctx);ctx.trainerCalendar=config.capabilities.manageAll?null:createTrainerCalendar(ctx);ctx.waitlist=createWaitlist(ctx);ctx.lists=createLists(ctx);ctx.kiosk=config.capabilities.manageAll?createKiosk(ctx):null;ctx.luchi=config.capabilities.manageAll?null:createLuchi({role:'trainer',zone:config.studio.timezone,currency:config.currencyCode,openBooking:id=>ctx.openDetail(id)});
   const staff=!!config.capabilities.manageAll,icon=name=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
   // 07.10.2026: the trainer's navigation is Главная, Календарь, Чат, Профиль (notifications — the bell on Главная).
   // 20.10.2026: staff get the same fixed bottom menu — Главная, Календарь,

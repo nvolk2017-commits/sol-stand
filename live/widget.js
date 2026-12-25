@@ -24,9 +24,11 @@ const dayLabel = date => {
     day: new Intl.DateTimeFormat('ru-RU', { day: 'numeric', timeZone: 'UTC' }).format(d),
     month: new Intl.DateTimeFormat('ru-RU', { month: 'short', timeZone: 'UTC' }).format(d) };
 };
-const services = () => state.catalog.services.filter(s => s.roomCode === state.room).sort((a, b) => a.durationMinutes - b.durationMinutes);
+const services = () => state.catalog.services.filter(s => s.roomCode === state.room).map(dated).sort((a, b) => a.durationMinutes - b.durationMinutes);
 const service = () => services().find(s => s.durationMinutes === state.duration);
 // Rooms whose price grows with each client (MAT 1, MAT 2) let the trainer choose how many clients come.
+// ТЗ 25.12.2026: a price set for a later date is shown for the days it applies to.
+const dated = s => (s?.next && state.date >= s.next.date ? { ...s, amountMinor: s.next.amountMinor, additionalClientAmountMinor: s.next.additionalClientAmountMinor } : s);
 const clientChoice = s => Boolean(s && s.additionalClientAmountMinor > 0 && s.maxPartySize > s.minPartySize);
 const extraFor = (s, clients) => s?.additionalClientAmountMinor ? (Math.max(0, clients - (s.basePartySize || 1)) - Math.max(0, s.minPartySize - (s.basePartySize || 1))) * s.additionalClientAmountMinor : 0;
 const priceFor = (s, amountMinor, clients = state.clients) => (amountMinor == null ? null : amountMinor + (clientChoice(s) ? extraFor(s, clients) : 0));
@@ -45,7 +47,7 @@ function render() {
   const days = Array.from({ length: 14 }, (_, i) => localDate(i));
   root.innerHTML = `<header class="widget-head"><img class="widget-logo" src="/sol-stand/icons/sol-logo.svg" alt="SÕL" width="87" height="44"><div><p class="eyebrow">АРЕНДА ЗАЛОВ ДЛЯ ТРЕНЕРОВ</p></div></header>
   <fieldset class="rooms"><legend>Зал</legend><div class="room-list">${rooms.map(room => {
-    const from = state.catalog.services.filter(s => s.roomCode === room.code && s.amountMinor != null).sort((a, b) => a.durationMinutes - b.durationMinutes)[0];
+    const from = state.catalog.services.filter(s => s.roomCode === room.code && s.amountMinor != null).map(dated).sort((a, b) => a.durationMinutes - b.durationMinutes)[0];
     return `<label class="room${room.code === state.room ? ' selected' : ''}"><input type="radio" name="room" value="${esc(room.code)}"${room.code === state.room ? ' checked' : ''}>${room.imageUrl ? `<img src="${esc(room.imageUrl)}" alt="" loading="lazy">` : ''}<span class="room-name">${esc(room.name)}</span>${from ? `<span class="room-price">от ${money(from.amountMinor)} · ${durationLabel(from.durationMinutes)}</span>` : ''}</label>`;
   }).join('')}</div></fieldset>
   <fieldset><legend>День</legend><div class="days" role="radiogroup">${days.map(date => { const l = dayLabel(date);

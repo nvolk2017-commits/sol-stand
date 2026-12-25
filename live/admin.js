@@ -1,4 +1,3 @@
-import {createAuditFormat} from './audit-format.js';
 import {mountTimeline} from './history-ui.js';
 import {api,scoped,uploadFile} from './api.js';
 import {$,$$,esc,key,money,fullDate,time,option,modal,closeModal,toast,errorBox,clearError,busy,dateKey,addDays,statusText,paymentText,methodText,hoursText,avatarHtml,plural} from './ui.js';
@@ -75,15 +74,13 @@ export function createAdmin(ctx){
           <a class="go" href="#/occupancy?from=${date}&to=${date}">Подробнее</a>`;
       }catch(e){if(alive())host.innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;}};
     // ТЗ 01.12.2026: cancelled paid rentals with money still due back — not to be missed.
+    // ТЗ 25.12.2026: the block is always here — «0» when there is nothing to do, a message when it could not load.
     const loadRefunds=async()=>{const host=$('#home-refunds');if(!host)return;
+      const head=n=>`<div class="section-head"><h2>Возвраты <span class="counter${n===0?' is-zero':''}">${n??'—'}</span></h2><a class="small text-link" href="#/refunds">Все возвраты</a></div>`;
       try{const r=await api(scoped('/refunds-due'));if(!alive()||!host.isConnected)return;
-        if(!r.due.length&&!r.processed.length){host.hidden=true;return;}host.hidden=false;
-        const row=(x,done)=>`<li><button type="button" class="refund-row${x.isNew&&!done?' is-new':''}" data-booking="${esc(x.bookingId)}"><span class="refund-text"><strong>${esc(x.holder||'—')}${x.holderPhone4?` · ${esc(x.holderPhone4)}`:''}${x.isNew&&!done?' <span class="new-dot">новый</span>':''}</strong><span class="small muted">аренда ${esc(fullDate(x.startsAt,zone))}, ${time(x.startsAt,zone)} · ${esc(x.roomName||'')} · отменена ${esc(fullDate(x.cancelledAt,zone))}${done&&x.processedAt?` · оформлено ${esc(fullDate(x.processedAt,zone))}`:''}</span></span><strong class="refund-sum">${done?'✓':money(x.refundDueMinor,currency)}</strong></button></li>`;
-        host.innerHTML=`<div class="section-head"><h2>Возвраты ${r.due.length?`<span class="counter">${r.due.length}</span>`:''}</h2>${r.newCount?`<span class="small refund-new">новых: ${r.newCount}</span>`:''}</div>
-          ${r.due.length?`<p class="small muted">Отменённые оплаченные аренды — нужно вернуть ${money(r.totalMinor,currency)}. Откройте бронь: «Положить на депозит» или «Отметить возврат».</p><ul class="refund-list">${r.due.map(x=>row(x,false)).join('')}</ul>`:'<p class="small muted">Все возвраты оформлены.</p>'}
-          ${r.processed.length?`<details class="history"><summary>Оформлены за 14 дней · ${r.processed.length}</summary><ul class="refund-list">${r.processed.map(x=>row(x,true)).join('')}</ul></details>`:''}`;
+        host.innerHTML=head(r.due.length)+(r.due.length?`${r.newCount?`<p class="small refund-new">новых: ${r.newCount}</p>`:''}<p class="small muted">Отменённые оплаченные аренды — нужно вернуть ${money(r.totalMinor,currency)}. Откройте бронь: «Положить на депозит» или «Отметить возврат».</p><ul class="refund-list">${r.due.map(x=>refundRow(x,false)).join('')}</ul>`:'<p class="small muted">Нет возвратов к оформлению</p>');
         bindRows(host);}
-      catch{host.hidden=true;}};
+      catch{if(!alive()||!host.isConnected)return;host.innerHTML=`${head(null)}<div class="error" role="alert">Не удалось загрузить возвраты.</div><button type="button" class="text-button small" id="refunds-again">Повторить</button>`;$('#refunds-again').onclick=loadRefunds;}};
     // ТЗ 07.12.2026: «Лист ожидания» — only the requests a rental can be made for now, above «Возвраты».
     const loadWaitlist=async()=>{const host=$('#home-waitlist');if(!host)return;
       try{const r=await api(scoped('/waitlist/ready'));if(!alive()||!host.isConnected)return;
@@ -119,8 +116,8 @@ export function createAdmin(ctx){
       $('#summary').innerHTML=`<section class="goal-strip" id="home-goal" hidden></section><div id="home-finance" class="home-fin"><p role="status" class="muted">Загружаем…</p></div>
       <section class="card home-card rs-urgent" id="home-residency-top" hidden></section>
       <section class="card home-card wr-home" id="home-waitlist"><div class="section-head"><h2>Лист ожидания</h2></div><p role="status" class="muted">Загружаем…</p></section>
+      <section class="card home-card refunds-card" id="home-refunds"><div class="section-head"><h2>Возвраты</h2></div><p role="status" class="muted">Загружаем…</p></section>
       <section class="card home-card" id="home-kiosk" hidden></section>
-      <section class="card home-card refunds-card" id="home-refunds" hidden></section>
       <div id="home-misc"></div>
       <a class="card home-card nt-card" id="home-supplies" href="#/supplies"><span class="muted small">Загружаем…</span></a>
       <a class="card home-card nt-card" id="home-discounts" href="#/discounts"><span class="muted small">Загружаем…</span></a>
@@ -174,12 +171,12 @@ export function createAdmin(ctx){
       catch(error){toast(error.message);}finally{b.disabled=false;}});
   }
   // ТЗ 07.12.2026: «Возвраты» — its own list, opened from «Требует внимания».
+  const refundRow=(x,done)=>`<li><button type="button" class="refund-row${x.isNew&&!done?' is-new':''}" data-booking="${esc(x.bookingId)}"><span class="refund-text"><strong>${esc(x.holder||'—')}${x.holderPhone4?` · ${esc(x.holderPhone4)}`:''}${x.isNew&&!done?' <span class="new-dot">новый</span>':''}</strong><span class="small muted">аренда ${esc(fullDate(x.startsAt,zone))}, ${time(x.startsAt,zone)} · ${esc(x.roomName||'')} · отменена ${esc(fullDate(x.cancelledAt,zone))}${done&&x.processedAt?` · оформлено ${esc(fullDate(x.processedAt,zone))}`:''}</span></span><strong class="refund-sum">${done?'✓':money(x.refundDueMinor,currency)}</strong></button></li>`;
   async function refundsPage(container){
     const alive=guard();page(container,'Возвраты','<div id="dp"><p role="status">Загружаем…</p></div>');
     try{const r=await api(scoped('/refunds-due'));if(!alive())return;
-      const row=(x,done)=>`<li><button type="button" class="refund-row${x.isNew&&!done?' is-new':''}" data-booking="${esc(x.bookingId)}"><span class="refund-text"><strong>${esc(x.holder||'—')}${x.holderPhone4?` · ${esc(x.holderPhone4)}`:''}${x.isNew&&!done?' <span class="new-dot">новый</span>':''}</strong><span class="small muted">аренда ${esc(fullDate(x.startsAt,zone))}, ${time(x.startsAt,zone)} · ${esc(x.roomName||'')} · отменена ${esc(fullDate(x.cancelledAt,zone))}${done&&x.processedAt?` · оформлено ${esc(fullDate(x.processedAt,zone))}`:''}</span></span><strong class="refund-sum">${done?'✓':money(x.refundDueMinor,currency)}</strong></button></li>`;
-      $('#dp').innerHTML=`<section class="card home-card refunds-card">${r.due.length?`<p class="small muted">Отменённые оплаченные аренды — нужно вернуть ${money(r.totalMinor,currency)}. Откройте бронь: «Положить на депозит» или «Отметить возврат».</p><ul class="refund-list">${r.due.map(x=>row(x,false)).join('')}</ul>`:'<p class="small muted">Все возвраты оформлены.</p>'}
-        ${r.processed.length?`<details class="history"><summary>Оформлены за 14 дней · ${r.processed.length}</summary><ul class="refund-list">${r.processed.map(x=>row(x,true)).join('')}</ul></details>`:''}</section>`;
+      $('#dp').innerHTML=`<section class="card home-card refunds-card"><h2>К оформлению</h2>${r.due.length?`<p class="small muted">Отменённые оплаченные аренды — нужно вернуть ${money(r.totalMinor,currency)}. Откройте бронь: «Положить на депозит» или «Отметить возврат».</p><ul class="refund-list">${r.due.map(x=>refundRow(x,false)).join('')}</ul>`:'<p class="small muted">Нет возвратов к оформлению</p>'}</section>
+        <section class="card home-card refunds-card"><h2>Оформленные</h2>${r.history.length?`<ul class="refund-list">${r.history.map(x=>refundRow(x,true)).join('')}</ul>`:'<p class="small muted">За последние полгода возвратов не было.</p>'}</section>`;
       bindRows($('#dp'));}
     catch(e){if(alive())$('#dp').innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;}
   }
@@ -513,7 +510,7 @@ export function createAdmin(ctx){
         host.innerHTML=`<section class="card"><form id="staff-note"><label><span class="card-label">Комментарий о тренере</span><textarea name="note" rows="3" maxlength="2000" placeholder="Видят только сотрудники студии">${esc(t.staffNote||'')}</textarea></label><div class="action-row"><button class="secondary small-button" type="submit">Сохранить</button></div></form></section>
           <div id="th-host"></div>`;
         $('#staff-note').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;busy(f,true);try{const x=await api(scoped(`/members/${t.id}/note`),{method:'PUT',body:{note:f.elements.note.value}});t.staffNote=x.note;toast('Комментарий сохранён.');}catch(error){errorBox($('#card-error'),error);}finally{if(f.isConnected)busy(f,false);}};
-await mountTimeline($('#th-host'),{path:`/members/${t.id}/timeline`,zone,currency,onOpen:bindRows});
+await mountTimeline($('#th-host'),{path:`/members/${t.id}/timeline`,zone,currency,onOpen:body=>{bindRows(body);ctx.journal.bind(body,()=>ctx.refresh?.());}});
       }};
     const show=async name=>{const host=$('#card-tab');host.innerHTML='<p role="status" class="muted">Загружаем…</p>';try{await tabs[name](host);}catch(e){host.innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;}};
     $$('[data-tab]').forEach(b=>b.onclick=e=>{e.preventDefault();$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));show(b.dataset.tab);});show(tab);
@@ -549,20 +546,8 @@ await mountTimeline($('#th-host'),{path:`/members/${t.id}/timeline`,zone,currenc
 
   // ---- Журнал действий ----
   async function audit(container){
-    const alive=guard();const today=dateKey(new Date(),zone);let cursor=null,filters={from:today,to:today};
-    let actors=[];try{actors=caps.permissionManage?(await api(scoped('/staff'))).staff:[];}catch{}
-    container.innerHTML=`<section class="page-heading"><div><p class="eyebrow">БЕЗОПАСНОСТЬ</p><h1>Журнал действий</h1><p class="muted">Кто, когда и что изменил. По умолчанию — текущий день.</p></div></section><div class="subscription-filters audit-filters"><label>С<input type="date" id="audit-from" value="${today}"></label><label>По<input type="date" id="audit-to" value="${today}"></label><label>Администратор<select id="audit-actor">${option('','Все')}${actors.map(a=>option(a.id,a.name)).join('')}</select></label><label>Операции<select id="audit-finance">${option('','Все')}${option('yes','Финансовые')}${option('no','Нефинансовые')}</select></label><label>Тренер<select id="audit-trainer">${option('','Все')}${ctx.trainers.map(t=>option(t.id,t.name)).join('')}</select></label><label>Раздел<select id="audit-type">${option('','Все')}${option('booking','Брони')}${option('subscription','Абонементы')}${option('wallet','Депозиты')}${option('account','Аккаунты')}${option('settings','Настройки')}${option('reply_template','Шаблоны')}${option('communication','Сообщения')}${option('room_block','Закрытое время')}</select></label>${ctx.session.membership.roles.some(r=>(typeof r==='string'?r:r.code)==='owner')?'<label class="check-row"><input type="checkbox" id="audit-hidden"><span>Убранные записи</span></label>':''}</div><ol class="usage-list audit-list" id="audit-list"></ol><p id="audit-status" role="status" class="muted"></p><button class="secondary" id="audit-more" hidden>Показать ещё</button>`;
-    const fmt=createAuditFormat(zone);
-    const load=async reset=>{if(reset){cursor=null;$('#audit-list').innerHTML='';}$('#audit-status').textContent='Загружаем…';
-      try{const r=await api(scoped(`/audit-log?${new URLSearchParams({...Object.fromEntries(Object.entries(filters).filter(([,v])=>v)),...(cursor?{cursor}:{})})}`));if(!alive())return;
-        const entry=e=>fmt.entry(e).replace(/<\/li>$/,`${e.details?`<p class="small">${esc(e.details)}</p>`:''}${e.canHide||e.canUndo?`<div class="audit-actions">${e.canUndo?`<button type="button" class="secondary small" data-undo="${esc(e.id)}">Отменить операцию</button>`:''}${e.canHide?`<button type="button" class="text-button small" data-hide="${esc(e.id)}">Убрать из журнала</button>`:''}</div>`:''}</li>`);
-        $('#audit-list').insertAdjacentHTML('beforeend',r.entries.map(entry).join(''));
-        $$('[data-hide]',$('#audit-list')).forEach(b=>b.onclick=()=>{modal('Убрать запись?','<p>Запись исчезнет из списка, но защищённая история сохранится.</p><div class="dialog-footer"><button class="secondary" type="button" id="ah-no">Отмена</button><button class="primary" type="button" id="ah-yes">Убрать</button></div>');$('#ah-no').onclick=closeModal;$('#ah-yes').onclick=async()=>{try{await api(scoped(`/audit-log/${b.dataset.hide}/hide`),{method:'POST',body:{}});closeModal();load(true);}catch(e){toast(e.message);}};});
-        $$('[data-undo]',$('#audit-list')).forEach(b=>b.onclick=()=>{modal('Отменить операцию?','<form id="au-form" class="compact-form"><p>Оплата вернётся к прежнему способу, остатки пересчитаются.</p><label>Причина<textarea name="reason" required minlength="3" maxlength="500" rows="2"></textarea></label><div class="error" id="au-error" hidden></div><div class="dialog-footer"><button class="secondary" type="button" id="au-no">Закрыть</button><button class="primary" type="submit">Отменить операцию</button></div></form>');$('#au-no').onclick=closeModal;$('#au-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;busy(f,true);try{await api(scoped(`/audit-log/${b.dataset.undo}/undo`),{method:'POST',body:{reason:f.elements.reason.value.trim()}});closeModal();toast('Операция отменена.');load(true);}catch(error){errorBox($('#au-error'),error);busy(f,false);}};});
-        cursor=r.nextCursor;$('#audit-more').hidden=!cursor;$('#audit-status').textContent=$('#audit-list').children.length?'':'Записей нет.';}
-      catch(e){if(alive())$('#audit-status').textContent=e.message;}};
-    const bind=(id,name)=>{$(id).onchange=e=>{filters[name]=e.target.value;load(true);};};bind('#audit-type','entityType');bind('#audit-from','from');bind('#audit-to','to');bind('#audit-actor','actorId');bind('#audit-finance','finance');bind('#audit-trainer','trainerId');
-    $('#audit-hidden')?.addEventListener('change',e=>{filters.hidden=e.target.checked?'1':'';load(true);});$('#audit-more').onclick=()=>load(false);load(true);
+    const alive=guard();let actors=[];try{actors=caps.permissionManage?(await api(scoped('/staff'))).staff:[];}catch{}if(!alive())return;
+    await ctx.journal.mount(container,{alive,actors,owner:ctx.session.membership.roles.some(r=>(typeof r==='string'?r:r.code)==='owner')});
   }
 
   // ---- Сотрудники и права (владелец) ----

@@ -9,3 +9,5 @@
 #st-public{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f3f3f0}
 #st-public[open]{display:flex;flex-direction:column}#st-public>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#38332e;color:#fff;font-size:14px}
 #st-public button{background:#fff;color:#38332e;border:0;border-radius:10px;min-height:40px;padding:0 16px;font-weight:600}#st-public iframe{flex:1;width:100%;border:0}
+
+.st-client{margin-top:8px;border-style:dashed!important}

@@ -1,6 +1,6 @@
 // Runs before the app: the clock of the stand, the bridge to the worker and the strip on top.
 (() => {
-  const BUILD = 'ab68c08049', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
+  const BUILD = 'd915d4ee0d', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
   const PEOPLE = {"trainer":"Тренер · Алиса","trainer2":"Тренер · Марк","trainer3":"Тренер · Соня","trainer4":"Тренер · Лев","trainer5":"Тренер · Ева","trainer6":"Тренер · Дина","client":"Клиент · Вера","admin":"Администратор","owner":"Владелец"}, key = n => `sol-stand:${n}`, load = n => { try { return localStorage.getItem(key(n)); } catch { return null; } }, save = (n, v) => { try { if (v === null) localStorage.removeItem(key(n)); else localStorage.setItem(key(n), v); } catch {} };
   const fresh = load('build') !== BUILD; if (fresh) { save('offset', String(START - R.now())); save('build', null); }
   const offset = Number(load('offset') || START - R.now()), asked = new URLSearchParams(location.search).get('role'); if (PEOPLE[asked]) save('role', asked);
@@ -16,13 +16,14 @@
     else if (m.type === 'failed') { failed(new Error(m.text)); say(`Стенд не запустился: ${m.text}. Обновите страницу или откройте её в Safari или Chrome.`); }
   };
   worker.onerror = e => { failed(new Error('worker')); say('Этот браузер не смог запустить стенд. Откройте ссылку в Safari или Chrome.'); console.error(e.message); };
-  worker.postMessage({ type: 'start', offset, role, fresh, build: BUILD });
+  worker.postMessage({ type: 'start', offset, role, fresh, build: BUILD, page: location.origin + location.pathname + location.search });
   const call = async (method, url, headers = {}, body = null) => { await started; const id = ++n; return new Promise(done => { waiting.set(id, done); worker.postMessage({ type: 'call', id, method, url, headers, body }, body ? [body] : []); }); };
   const net = window.fetch.bind(window), isApi = u => u.origin === location.origin && u.pathname.startsWith('/api/');
   window.fetch = async (input, init = {}) => {
     const q = new Request(input, init), u = new URL(q.url); if (!isApi(u)) return net(input, init);
     if (q.signal.aborted) throw new DOMException('Aborted', 'AbortError');
     const body = ['GET', 'HEAD'].includes(q.method) ? null : await q.arrayBuffer(), r = await call(q.method, u.pathname + u.search, Object.fromEntries(q.headers), body?.byteLength ? body : null);
+    if (q.method === 'POST' && /payment-links?$/.test(u.pathname) && r.status < 300) setTimeout(offerClient, 500);
     return new Response([204, 304].includes(r.status) ? null : r.body, { status: r.status, headers: r.headers });
   };
   // Pictures and files that the app asks from the server by address.
@@ -37,6 +38,24 @@
     const d = document.createElement('dialog'); d.id = 'st-public'; d.innerHTML = '<div><b>Так анкету видит клиент</b><button type="button">Закрыть</button></div><iframe title="Анкета тренера"></iframe>';
     d.querySelector('iframe').srcdoc = '<!doctype html>' + doc.documentElement.outerHTML; d.querySelector('button').onclick = () => d.close(); d.onclose = () => d.remove(); document.body.append(d); d.showModal();
   }
+  // A payment link opens as the client would see it: the server's own page, then the stand's «ЮKassa». No money is involved.
+  const payment = async (id, goOn) => { await started; const k = ++n; return new Promise(done => { waiting.set(k, done); worker.postMessage({ type: 'pay', id: k, pay: id, go: goOn }); }).then(r => r.payment); };
+  function offerClient() { for (const i of document.querySelectorAll('input[readonly]')) if (!i.hidden && i.value.includes('/pay/') && !i.nextElementSibling?.classList.contains('st-client')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'secondary st-client'; b.textContent = 'Стенд: открыть ссылку как клиент'; b.onclick = () => payPage(new URL(i.value).pathname); i.after(b); } }
+  function overlay(title, onClose) { document.getElementById('st-public')?.remove(); const d = document.createElement('dialog'); d.id = 'st-public'; d.innerHTML = `<div><b>${title}</b><button type="button">Закрыть</button></div><iframe title="${title}"></iframe>`; d.querySelector('button').onclick = () => d.close(); d.onclose = () => { d.remove(); onClose?.(); }; document.body.append(d); d.showModal(); return d; }
+  async function payPage(url) {
+    const r = await call('GET', url, { accept: 'text/html' }), d = overlay('Так ссылку видит клиент'), f = d.querySelector('iframe'), doc = new DOMParser().parseFromString(new TextDecoder().decode(r.body), 'text/html');
+    doc.querySelectorAll('script,link[rel=manifest],meta[http-equiv]').forEach(x => x.remove()); for (const x of doc.querySelectorAll('link[href^="/"],img[src^="/"]')) { const k = x.hasAttribute('src') ? 'src' : 'href'; x.setAttribute(k, BASE + x.getAttribute(k).slice(1)); }
+    f.onload = () => f.contentDocument.addEventListener('click', async e => { const a = e.target.closest('a[href]'); if (!a) return; e.preventDefault(); const to = a.getAttribute('href'); if (!to.startsWith('/pay/')) return;
+      if (!to.endsWith('/go')) return payPage(to); const go1 = await call('GET', to, { accept: 'text/html' }), where = go1.headers.location || ''; const id = /stand-pay\/([\w-]+)/.exec(where)?.[1]; if (id) shop(id, () => payPage(to.replace(/go$/, '').replace(/\/$/, '') + '?done=1')); else payPage(to.replace(/\/go$/, '')); });
+    f.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
+  }
+  async function shop(id, after) {
+    const p = await payment(id, false); if (!p) return note('Платёж не найден.');
+    const d = overlay('Страница оплаты · стенд'), f = d.querySelector('iframe'), sum = new Intl.NumberFormat('ru-RU').format(Number(p.amount));
+    f.onload = () => { f.contentDocument.querySelector('button').onclick = async e => { e.currentTarget.disabled = true; await payment(id, true); d.close(); after(); }; };
+    f.srcdoc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font:17px/1.5 -apple-system,Arial,sans-serif;max-width:420px;margin:12vh auto;padding:0 20px;color:#363636}b{display:block;font-size:34px;margin:12px 0}button{width:100%;min-height:52px;border:0;border-radius:14px;background:#5d6b52;color:#fff;font:600 17px/1 inherit;font-family:inherit}p{color:#6b645b}</style><p>Здесь в приложении открывается ЮKassa. На стенде деньги не списываются.</p><b>${sum} ₽</b><button type="button">Оплатить</button>`;
+  }
+  addEventListener('hashchange', () => { const id = /^#\/stand-pay\/([\w-]+)/.exec(location.hash)?.[1]; if (id) payment(id, false).then(p => shop(id, () => { location.hash = p?.back?.split('#')[1] ? `#${p.back.split('#')[1]}` : '#/'; })); });
   document.addEventListener('click', async e => {
     const a = e.target.closest?.('a[href]'); if (!a) return; const raw = a.getAttribute('href');
     if (/^(#|tel:|mailto:|https?:)/.test(raw) && !raw.startsWith(location.origin)) return;
@@ -55,7 +74,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const bar = document.createElement('div'); bar.id = 'stand-bar';
     bar.innerHTML = `<div class="st-row"><label>Кто вошёл<select id="st-role">${Object.entries(PEOPLE).map(([k, l]) => `<option value="${k}"${k === role ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button type="button" id="st-time" aria-expanded="false"><span>Время стенда</span><b id="st-clock">${clock()}</b></button></div>
-      <div id="st-panel" hidden><p>Данные выдуманные и хранятся только в этом браузере. Время можно сдвинуть вперёд: пройдут аренды, начислятся Лучи, истекут резервы, откроется предзапись.</p><div class="st-btns"><button type="button" data-add="${3 * 3600000}">+3 часа</button><button type="button" data-add="${day}">+1 день</button>${[22, 24, 25].map(d => `<button type="button" data-day="2026-12-${d}">${d} декабря</button>`).join('')}<button type="button" id="st-reset">Начать заново</button></div></div><p id="st-status">${status}</p><p id="st-note" role="status" hidden></p>`;
+      <div id="st-panel" hidden><p>Данные выдуманные и хранятся только в этом браузере. Время можно сдвинуть вперёд: пройдут аренды, начислятся Лучи, истекут резервы, откроется предзапись.</p><div class="st-btns"><button type="button" data-add="${3 * 3600000}">+3 часа</button><button type="button" data-add="${day}">+1 день</button>${[['2026-12-22', '22 декабря'], ['2026-12-24', '24 декабря'], ['2026-12-25', '25 декабря'], ['2027-01-01', '1 января'], ['2027-02-01', '1 февраля']].map(([d, l]) => `<button type="button" data-day="${d}">${l}</button>`).join('')}<button type="button" id="st-reset">Начать заново</button></div></div><p id="st-status">${status}</p><p id="st-note" role="status" hidden></p>`;
     document.body.prepend(bar); if (!status) el('st-status').hidden = true; setInterval(() => { el('st-clock').textContent = clock(); }, 20000);
     el('st-role').onchange = e => { save('role', e.target.value); go(); };
     el('st-time').onclick = e => { const p = el('st-panel'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); };
