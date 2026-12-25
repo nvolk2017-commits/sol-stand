@@ -37,6 +37,8 @@ let lastIdentity='';try{lastIdentity=sessionStorage.getItem('sol-live-identity')
 function rememberIdentity(id){if(lastIdentity&&lastIdentity!==id){clearDraft();clearCalendarState();}lastIdentity=id;try{sessionStorage.setItem('sol-live-identity',id);}catch{}}
 function clearIdentity(){lastIdentity='';clearDraft();clearCalendarState();try{sessionStorage.removeItem('sol-live-identity');}catch{}}
 const canInvite=()=>!!ctx.config?.capabilities?.teamManage;
+// A section inside a page that is already open: a new history entry without drawing the whole page again.
+ctx.pushRoute=href=>{depth++;history.pushState({solDepth:depth},'',href);};
 ctx.navigate=view=>{if(location.hash===`#/${view}`)renderRoute();else location.hash=`#/${view}`;};
 // 21.10.2026: staff return to the journal of the booking's day, refreshed.
 ctx.showDay=b=>{const date=dateKey(b.startsAt,ctx.config.studio.timezone);calendar.state.date=date;ctx.focusDate=date;if(ctx.view==='calendar'&&location.hash==='#/calendar')calendar.mount($('#main'));else ctx.navigate('calendar');};
@@ -280,7 +282,7 @@ onExpired(()=>{if(ctx.session)login('Сессия завершена. Войди
 // screen (a cold start from a link or a push) «назад» goes to the parent.
 let depth=0;
 try{if(typeof history.state?.solDepth!=='number')history.replaceState({...(history.state||{}),solDepth:0},'');depth=history.state.solDepth;}catch{}
-const PARENTS={luchi:'home',kiosk:'home',residency:'profile',presale:'home',keys:'profile',money:'home','shift-close':'profile',revenue:'profile',finances:'profile','studio-clients':'profile',templates:'profile','reply-templates':'profile',history:'profile',payments:'profile',clients:'profile',anketa:'profile',subscriptions:'profile',wallet:'profile',settings:'profile',help:'profile',
+const PARENTS={luchi:'home',kiosk:'home',residency:'profile',presale:'profile?tab=residency',keys:'profile',money:'home','shift-close':'profile',revenue:'profile',finances:'profile','studio-clients':'profile',templates:'profile','reply-templates':'profile',history:'profile',payments:'profile',clients:'profile',anketa:'profile',subscriptions:'profile',wallet:'profile',settings:'profile',help:'profile',
   documents:'profile','profile-edit':'profile',rooms:'home',waitlist:'profile',shifts:'profile','day-bookings':'home','training-payments':'home',debts:'home',refunds:'home','waitlist-ready':'home','new-trainers':'home',supplies:'home',discounts:'home',finance:'home',support:'profile',occupancy:'home',notifications:'home',studio:'profile',promotions:'profile',analytics:'profile',staff:'profile',audit:'profile',invites:'trainers'};
 // 23.10.2026: «Платежи» also get the round back button (to the home screen).
 const STAFF_TOP=new Set(['trainers','messages','calendar','home']);

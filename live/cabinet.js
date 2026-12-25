@@ -4,6 +4,8 @@ import {durationLabel} from './bookings.js';
 import {pushState,enablePush,disablePush,testPush} from './push.js';
 import {detectBrowser,installGuide} from './install-guide.js';
 import {DOCS,legalPage} from './legal.js';
+import {createTrainerProfile} from './trainer-profile.js';
+import {mountTimeline} from './history-ui.js';
 
 // ТЗ §4: the trainer cabinet — home, rooms, profile, history, settings, help, documents.
 export function createCabinet(ctx){
@@ -31,7 +33,7 @@ export function createCabinet(ctx){
     ctx.refreshCounts?.();ctx.luchi?.homeCard($('#home-luchi'));ctx.residencyUI?.homeCard($('#home-residency'));
     const day=dateKey(new Date(),zone),from=zonedISO(day,'00:00',zone),to=new Date(Date.parse(from)+86400000).toISOString();
     const [upcoming,subs,todays]=await Promise.allSettled([api(scoped('/my-bookings?status=upcoming')),api(scoped('/trainer-subscriptions')),api(scoped(`/calendar?${new URLSearchParams({from,to})}`))]);
-    if(!alive())return;
+    if(!alive()||!$('#home-today'))return;
     if(todays.status==='fulfilled'){const n=todays.value.bookings.filter(b=>b.trainerId===ctx.session.user.id&&b.status!=='cancelled').length;
       $('#home-today').textContent=n?`Сегодня у тебя ${n} ${plural(n,'тренировка','тренировки','тренировок')}`:'Сегодня у тебя нет тренировок';}
     const next=$('#home-next');
@@ -63,51 +65,26 @@ export function createCabinet(ctx){
   // in «Кошелёк» only, «Обзор» shows the trainer's own history. «Выйти» is last.
   // ТЗ 21.11.2026: no «Обзор» and no «Забронировать» (the «+» in the bottom bar books);
   // «Анкета» opens first. ТЗ 22.11.2026: the tab is «Настройки» again, with the password.
-  const TP_TABS=[['anketa','Анкета'],['wallet','Кошелёк'],['luchi','Лучи'],['bookings','Бронирования'],['residency','Резидентство'],['subscriptions','Абонементы'],['clients','Клиенты'],['history','История'],['settings','Настройки'],['documents','Документы'],['faq','FAQ']];
-  function trainerProfile(container){
-    const u=ctx.session.user,asked=ctx.routeQuery?.get('tab')==='notifications'?'settings':ctx.routeQuery?.get('tab');let tab=TP_TABS.some(([k])=>k===asked)?asked:'anketa';
-    // ТЗ 21.11.2026: the head card as on the sample — photo, name / phone / e-mail, a pencil.
-    container.innerHTML=`<section class="tp-card"><button type="button" class="tp-photo" id="avatar-open" aria-label="${u.avatar?'Заменить фото':'Добавить фото'}">${ctx.avatarHtml?ctx.avatarHtml(u,'large'):`<span class="avatar large" aria-hidden="true">${esc(u.name?.[0]||'S')}</span>`}</button><div class="tp-who"><h1 class="tp-name">${esc(u.name)}</h1>${u.phone?`<span class="tp-line">${esc(u.phone)}</span>`:'<span class="tp-line muted">Телефон не указан</span>'}${u.email?`<span class="tp-line">${esc(u.email)}</span>`:''}</div><a class="tp-edit" href="#/profile-edit" aria-label="Редактировать профиль"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></a></section>
-      <div class="seg seg-scroll tp-tabs" role="tablist">${TP_TABS.map(([k,l])=>`<a role="tab" href="#" data-tab="${k}" aria-selected="${k===tab}">${l}</a>`).join('')}</div>
-      <div id="tp-tab" class="tp-tab"></div>
-      <div id="profile-error" class="error" hidden></div><button class="secondary logout-bottom" id="logout">Выйти</button>`;
-    $('#avatar-open').onclick=()=>ctx.openAvatar?ctx.openAvatar():ctx.navigate('profile-edit');
-    $('#logout').onclick=async e=>{e.target.disabled=true;try{await api('/auth/logout',{method:'POST'});ctx.signOut('Вы вышли из аккаунта.');}catch(error){errorBox($('#profile-error'),error);e.target.disabled=false;}};
-    const show=()=>{const host=$('#tp-tab');host.innerHTML='';host.dataset.tab=tab;
-      ({anketa:()=>ctx.trainerClients.anketa(host),clients:()=>ctx.trainerClients.page(host),
-        wallet:()=>{ctx.walletUI.mount(host);host.insertAdjacentHTML('beforeend','<section class="card row-card tp-more"><a class="row-link" href="#/payments"><span>История оплат</span><span class="chev" aria-hidden="true">›</span></a></section>');},
-        luchi:()=>ctx.luchi.mount(host),bookings:()=>history(host),residency:()=>ctx.residencyUI.profileTab(host),subscriptions:()=>ctx.subscriptionsUI.mount(host),history:()=>ownHistory(host),
-        settings:()=>{settings(host);host.querySelector('.page-heading')?.remove();},
-        documents:()=>documents(host),faq:()=>help(host)})[tab]();};
-    $$('[data-tab]',container).forEach(a=>a.onclick=e=>{e.preventDefault();tab=a.dataset.tab;$$('[data-tab]',container).forEach(x=>x.setAttribute('aria-selected',String(x===a)));
-      history_.replaceState(null,'',`#/profile${tab==='anketa'?'':`?tab=${tab}`}`);show();});
-    show();
-  }
-  const history_=window.history;
-  // «История»: the trainer's own actions (rentals, cancellations, payments, deposit…).
+  // ТЗ 24.12.2026: the profile is a page of sections (trainer-profile.js); here is what each section shows.
+  const trainerProfile=createTrainerProfile(ctx,{anketa:host=>ctx.trainerClients.anketa(host),clients:host=>ctx.trainerClients.page(host),
+    wallet:host=>{ctx.walletUI.mount(host);host.insertAdjacentHTML('beforeend','<section class="card row-card tp-more"><a class="row-link" href="#/payments"><span>История оплат</span><span class="chev" aria-hidden="true">›</span></a></section>');},
+    luchi:host=>ctx.luchi.mount(host),bookings:host=>history(host),residency:host=>ctx.residencyUI.profileTab(host),subscriptions:host=>ctx.subscriptionsUI.mount(host),history:host=>ownHistory(host),
+    settings:host=>{settings(host);host.querySelector('.page-heading')?.remove();},documents:host=>documents(host),faq:host=>help(host)});
+  // «История» (ТЗ 24.12.2026): the same view as in the trainer's card of the studio.
   async function ownHistory(host){
-    const alive=guard();host.innerHTML='<p role="status" class="muted">Загружаем…</p>';
-    try{const h=await api(scoped('/my-history'));if(!alive()||!host.isConnected)return;
-      const entry=e=>`<li><${e.bookingId?`button type="button" data-booking="${esc(e.bookingId)}"`:'div'} class="session-line ${e.bookingId?'as-button':''}"><span><strong>${esc(e.label)}</strong><span class="small muted">${esc(fullDate(e.createdAt,zone))}, ${time(e.createdAt,zone)} · ${esc(e.by)}</span></span></${e.bookingId?'button':'div'}></li>`;
-      let cursor=h.nextCursor;
-      host.innerHTML=`<section class="card">${h.entries.length?`<ul class="session-lines" id="tp-history">${h.entries.map(entry).join('')}</ul><button type="button" class="text-button" id="tp-more"${cursor?'':' hidden'}>Показать ещё</button>`:'<p class="muted small">Здесь появятся ваши бронирования, оплаты и другие действия.</p>'}</section>`;
-      wireRows(host);
-      $('#tp-more')?.addEventListener('click',async e=>{e.target.disabled=true;try{const r=await api(scoped(`/my-history?${new URLSearchParams({cursor})}`));$('#tp-history').insertAdjacentHTML('beforeend',r.entries.map(entry).join(''));cursor=r.nextCursor;e.target.hidden=!cursor;wireRows($('#tp-history'));}catch(error){toast(error.message);}finally{e.target.disabled=false;}});
-    }catch(e){if(alive())host.innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;}
+    host.innerHTML='<p role="status" class="muted">Загружаем…</p>';
+    try{await mountTimeline(host,{path:'/my-timeline',zone,currency,onOpen:wireRows,hint:'Здесь появятся ваши бронирования.'});}
+    catch(e){if(host.isConnected)host.innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;}
   }
   function profile(container){
-    if(!staff)return trainerProfile(container);
+    if(!staff)return trainerProfile.mount(container);
     const u=ctx.session.user,c=ctx.config.capabilities;
-    const groups=staff?[
+    const groups=[
       // 20.10.2026: Тренеры, Платежи и Чат — в нижнем меню; депозиты — в карточке тренера.
       ['Финансы',[['#/shift-close','Закрытие смены — деньги'],['#/revenue','Оказанные тренировки — выручка'],['#/finance','Платежи'],...(c.financeReport?[['#/finances','Финансовый отчёт']]:[])]],
       ['Работа студии',[['#/studio-clients','Клиенты'],['#/kiosk','Киоск'],['#/supplies','Расходники'],['#/discounts','Скидки'],...(isOwner()?[]:[['#/residency','Резидентство']]),['#/keys','Ключи от студии'],['#/reply-templates','Шаблоны ответов'],['#/subscriptions','Абонементы'],['#/waitlist','Лист ожидания'],['#/notifications','Уведомления'],...(c.teamManage?[['#/invites','Приглашения и код для сайта']]:[])]],
       ['Управление',[...(c.settingsManage||c.manageAll?[['#/studio','Настройки студии']]:[]),['#/promotions','Акции и скидки'],...(c.financeRead||c.financeReport?[['#/analytics','Аналитика']]:[]),...(isOwner()?[['#/residency','Резидентство']]:[]),...(c.permissionManage?[['#/staff','Сотрудники']]:[]),...(c.auditRead?[['#/audit','Журнал действий']]:[]),...(c.settingsManage?[['#/support','Обращения в поддержку']]:[])]],
       ['Настройки и информация',[['#/settings','Настройки'],['#/shifts','Расписание администраторов'],['#/documents','Документы'],['#/help','Помощь']]],
-    ]:[
-      ['Моя работа',[['#/history','Мои бронирования'],['#/clients','Мои клиенты'],['#/anketa','Анкета тренера'],['#/templates','Шаблоны']]],
-      ['Финансы',[['#/subscriptions','Абонементы'],['#/wallet','Кошелёк'],['#/payments','История оплат']]],
-      ['Настройки и информация',[['#/settings','Настройки'],['#/documents','Документы'],['#/help','FAQ']]],
     ];
     container.innerHTML=`<section class="card profile-head"><button type="button" class="avatar-btn" id="avatar-open" aria-label="Фото профиля">${ctx.avatarHtml?ctx.avatarHtml(u,'large'):`<span class="avatar large" aria-hidden="true">${esc(u.name?.[0]||'S')}</span>`}</button><div class="profile-who"><h2>${esc(u.name)}</h2><p class="muted">${esc(u.email)}${u.phone?` · ${esc(u.phone)}`:''}</p><a class="go" href="#/profile-edit">Редактировать</a></div></section>
       ${groups.filter(([,rows])=>rows.length).map(([title,rows])=>`<section class="card row-card"><h2 class="card-label">${esc(title)}</h2>${rows.map(([href,label])=>`<a class="row-link" href="${href}"><span>${esc(label)}</span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</section>`).join('')}
@@ -225,10 +202,10 @@ export function createCabinet(ctx){
         ['Как установить приложение на телефон?',['Откройте «Профиль» → «Настройки» → «Приложение на телефоне» и следуйте подсказке для вашего телефона.']]
     ];
     const body=parts=>parts.map(x=>Array.isArray(x)?`<ul>${x.map(li=>`<li>${esc(li)}</li>`).join('')}</ul>`:`<p>${esc(x)}</p>`).join('');
-    const accordion=list=>`<div class="list-card faq-card">${list.map(([q,a])=>`<details><summary><span>${esc(q)}</span><span class="chev" aria-hidden="true">⌄</span></summary><div class="faq-answer">${body(a)}</div></details>`).join('')}</div>`;
+    const accordion=list=>`<div class="list-card faq-card">${list.map(([q,a])=>`<details><summary><span>${esc(q)}</span><span class="round-go is-down" aria-hidden="true"></span></summary><div class="faq-answer">${body(a)}</div></details>`).join('')}</div>`;
     const tab=ctx.routeQuery?.get('tab')==='tech'?'tech':'studio';
     container.innerHTML=`<section class="page-heading"><div><h1>Помощь</h1><p class="muted">Выберите тему вопроса.</p></div></section>
-      <div class="seg seg-wide" role="tablist" id="help-tabs"><a role="tab" href="#" data-help="studio" aria-selected="${tab==='studio'}">Вопросы по работе студии</a><a role="tab" href="#" data-help="tech" aria-selected="${tab==='tech'}">Технические вопросы</a></div>
+      <div class="seg seg-wide" role="tablist" id="help-tabs"><a role="tab" href="#" data-help="studio" aria-selected="${tab==='studio'}">О студии</a><a role="tab" href="#" data-help="tech" aria-selected="${tab==='tech'}">О приложении</a></div>
       <div id="help-studio"${tab==='studio'?'':' hidden'}><button type="button" class="primary big help-write" id="help-chat">Написать администратору</button>${studioFaq.map(([title,list])=>`<h2 class="help-group">${esc(title)}</h2>${accordion(list)}`).join('')}</div>
       <div id="help-tech"${tab==='tech'?'':' hidden'}>${accordion(techFaq)}
         <section class="paper-card support-card"><h2>Обращение в поддержку</h2><p class="small muted">Опишите, что произошло и что вы делали перед этим. Скриншот поможет разобраться быстрее.</p>
@@ -263,7 +240,7 @@ export function createCabinet(ctx){
 
   // ---- Документы (08.10.2026): open inside the app ----
   function documents(container){
-    container.innerHTML=`<section class="page-heading"><div><h1>Документы</h1><p class="muted">Правовая информация и условия аренды студии.</p></div></section><nav class="list-card doc-list" aria-label="Документы">${DOCS.map(([id,t])=>`<a class="doc-row" href="#/document/${id}"><span>${esc(t)}</span><span class="chev" aria-hidden="true">›</span></a>`).join('')}</nav>`;
+    container.innerHTML=`<section class="page-heading"><div><h1>Документы</h1><p class="muted">Правовая информация и условия аренды студии.</p></div></section><nav class="list-card faq-card doc-list" aria-label="Документы">${DOCS.map(([id,t])=>`<a class="doc-row" href="#/document/${id}"><span>${esc(t)}</span><span class="round-go" aria-hidden="true"></span></a>`).join('')}</nav>`;
   }
   const documentPage=(container,id)=>legalPage(container,id);
   // ТЗ 22.12.2026: «Лучи» as a page of its own — from the home card and from notifications.

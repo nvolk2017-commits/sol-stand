@@ -1,6 +1,6 @@
 // Runs before the app: the clock of the stand, the bridge to the worker and the strip on top.
 (() => {
-  const BUILD = '0d9de6c968', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
+  const BUILD = 'ab68c08049', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
   const PEOPLE = {"trainer":"Тренер · Алиса","trainer2":"Тренер · Марк","trainer3":"Тренер · Соня","trainer4":"Тренер · Лев","trainer5":"Тренер · Ева","trainer6":"Тренер · Дина","client":"Клиент · Вера","admin":"Администратор","owner":"Владелец"}, key = n => `sol-stand:${n}`, load = n => { try { return localStorage.getItem(key(n)); } catch { return null; } }, save = (n, v) => { try { if (v === null) localStorage.removeItem(key(n)); else localStorage.setItem(key(n), v); } catch {} };
   const fresh = load('build') !== BUILD; if (fresh) { save('offset', String(START - R.now())); save('build', null); }
   const offset = Number(load('offset') || START - R.now()), asked = new URLSearchParams(location.search).get('role'); if (PEOPLE[asked]) save('role', asked);
@@ -29,11 +29,20 @@
   const blobOf = async path => { const r = await call('GET', path); if (r.status !== 200) throw new Error('404'); return { url: URL.createObjectURL(new Blob([r.body], { type: r.headers['content-type'] })), name: /filename\*?=(?:UTF-8'')?"?([^";]+)/.exec(r.headers['content-disposition'] || '')?.[1] }; };
   const pics = new Map(), fix = img => { const s = img.getAttribute('src') || ''; if (!s.startsWith('/api/')) return; img.removeAttribute('src'); if (!pics.has(s)) pics.set(s, blobOf(s)); pics.get(s).then(b => { img.src = b.url; }).catch(() => {}); };
   new MutationObserver(list => { for (const m of list) { if (m.type === 'attributes') fix(m.target); for (const x of m.addedNodes) if (x.nodeType === 1) { if (x.tagName === 'IMG') fix(x); x.querySelectorAll?.('img[src^="/api/"]').forEach(fix); } } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+  // The public card of a trainer: the server's own page, shown over the app.
+  async function publicPage(url) {
+    const r = await call('GET', url, { accept: 'text/html' }); if (r.status !== 200) return note('Анкета не опубликована.');
+    const doc = new DOMParser().parseFromString(new TextDecoder().decode(r.body), 'text/html'); doc.querySelectorAll('script,link[rel=manifest]').forEach(x => x.remove());
+    for (const x of doc.querySelectorAll('[href^="/"],[src^="/"]')) { const k = x.hasAttribute('src') ? 'src' : 'href', v = x.getAttribute(k); if (v.startsWith('/api/')) { try { x.setAttribute(k, (await blobOf(v)).url); } catch { x.remove(); } } else if (/^\/(live|icons|assets)\//.test(v)) x.setAttribute(k, BASE + v.slice(1)); else x.removeAttribute(k); }
+    const d = document.createElement('dialog'); d.id = 'st-public'; d.innerHTML = '<div><b>Так анкету видит клиент</b><button type="button">Закрыть</button></div><iframe title="Анкета тренера"></iframe>';
+    d.querySelector('iframe').srcdoc = '<!doctype html>' + doc.documentElement.outerHTML; d.querySelector('button').onclick = () => d.close(); d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+  }
   document.addEventListener('click', async e => {
     const a = e.target.closest?.('a[href]'); if (!a) return; const raw = a.getAttribute('href');
     if (/^(#|tel:|mailto:|https?:)/.test(raw) && !raw.startsWith(location.origin)) return;
     if (raw.startsWith('/app.html#') || raw.startsWith('/#')) { e.preventDefault(); location.hash = raw.slice(raw.indexOf('#')); return; }
     if (raw.startsWith('/api/')) { e.preventDefault(); try { const b = await blobOf(raw), l = document.createElement('a'); l.href = b.url; if (b.name || a.hasAttribute('download')) l.download = decodeURIComponent(b.name || a.download || 'file'); else l.target = '_blank'; l.click(); } catch { note('Файл не открылся.'); } return; }
+    if (/^\/trainers(\/|$)/.test(raw)) { e.preventDefault(); e.stopPropagation(); return publicPage(raw); }
     if (raw.startsWith('/') && !raw.startsWith('/legal.html')) { e.preventDefault(); e.stopPropagation(); note('На стенде публичные страницы сайта не открываются.'); }
   }, true);
   if (navigator.serviceWorker) try { navigator.serviceWorker.register = () => Promise.reject(new Error('stand')); } catch {}

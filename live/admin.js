@@ -1,4 +1,5 @@
 import {createAuditFormat} from './audit-format.js';
+import {mountTimeline} from './history-ui.js';
 import {api,scoped,uploadFile} from './api.js';
 import {$,$$,esc,key,money,fullDate,time,option,modal,closeModal,toast,errorBox,clearError,busy,dateKey,addDays,statusText,paymentText,methodText,hoursText,avatarHtml,plural} from './ui.js';
 import {bookingTone} from './calendar.js';
@@ -509,60 +510,13 @@ export function createAdmin(ctx){
       },
       history:async host=>{
         // ТЗ 17.12.2026: «Бронирования» (each rental with its own timeline) and «Другие действия»; the note stays on top.
-        const r=await api(scoped(`/members/${t.id}/timeline`));
         host.innerHTML=`<section class="card"><form id="staff-note"><label><span class="card-label">Комментарий о тренере</span><textarea name="note" rows="3" maxlength="2000" placeholder="Видят только сотрудники студии">${esc(t.staffNote||'')}</textarea></label><div class="action-row"><button class="secondary small-button" type="submit">Сохранить</button></div></form></section>
-          <div class="seg th-seg" role="tablist"><a role="tab" href="#" data-th="bookings" aria-selected="true">Бронирования</a><a role="tab" href="#" data-th="other" aria-selected="false">Другие действия</a></div><div id="th-body"></div>`;
+          <div id="th-host"></div>`;
         $('#staff-note').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;busy(f,true);try{const x=await api(scoped(`/members/${t.id}/note`),{method:'PUT',body:{note:f.elements.note.value}});t.staffNote=x.note;toast('Комментарий сохранён.');}catch(error){errorBox($('#card-error'),error);}finally{if(f.isConnected)busy(f,false);}};
-        const draw=k=>{$$('[data-th]',host).forEach(a=>a.setAttribute('aria-selected',String(a.dataset.th===k)));$('#th-body').innerHTML=k==='bookings'?timelineBookings(r):timelineOther(r);bindRows($('#th-body'));};
-        $$('[data-th]',host).forEach(a=>a.onclick=e=>{e.preventDefault();draw(a.dataset.th);});draw('bookings');
+await mountTimeline($('#th-host'),{path:`/members/${t.id}/timeline`,zone,currency,onOpen:bindRows});
       }};
     const show=async name=>{const host=$('#card-tab');host.innerHTML='<p role="status" class="muted">Загружаем…</p>';try{await tabs[name](host);}catch(e){host.innerHTML=`<div class="error" role="alert">${esc(e.message)}</div>`;}};
     $$('[data-tab]').forEach(b=>b.onclick=e=>{e.preventDefault();$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));show(b.dataset.tab);});show(tab);
-  }
-  // ---- ТЗ 17.12.2026: «История» тренера ----
-  const tlFmt=createAuditFormat(zone);
-  const ROLE_WORD={trainer:'Тренер',administrator:'Админ',owner:'Владелец',system:'Система'};
-  const tlWho=a=>a.role==='system'?'Система':`${ROLE_WORD[a.role]||''} · ${a.name}`;
-  const tlWhen=v=>new Intl.DateTimeFormat('ru-RU',{timeZone:zone,day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(v));
-  const tlDay=k=>cap(new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${k}T12:00:00Z`)));
-  const hoursBefore=(start,at)=>{const m=Math.round((Date.parse(start)-Date.parse(at))/60000);if(m<=0)return 'после начала';if(m<60)return `за ${m} мин до начала`;const h=Math.floor(m/60),d=Math.floor(h/24);return d>=2?`за ${d} ${plural(d,'день','дня','дней')} до начала`:`за ${h} ${plural(h,'час','часа','часов')} до начала`;};
-  const diffLines=rows=>rows.length?`<dl class="tl-diff">${rows.map(x=>`<div><dt>${esc(x.label)}</dt><dd>${'was' in x?`<s>${esc(x.was||'—')}</s> <b class="tl-new">${esc(x.now||'—')}</b>`:esc(x.now)}</dd></div>`).join('')}</dl>`:'';
-  function bookingEvent(e){
-    const b=e.before||{},a=e.after||{},changed=k=>k in b&&k in a&&JSON.stringify(b[k])!==JSON.stringify(a[k]);
-    let title=e.label||'Изменение',extra='',keys=null;
-    if(e.action==='booking.created')title='Бронирование создано';
-    else if(e.action==='booking.updated'){title=changed('startsAt')?'Перенос':changed('roomName')||changed('roomCode')?'Смена зала':changed('discountMinor')?'Скидка':'Изменение брони';}
-    else if(e.action==='booking.payment'){const sub=a.subscription&&!b.subscription;title=sub?'Оплата абонементом':'Оплата';
-      const paid=(a.paidMinor||0)-(b.paidMinor||0);if(paid>0)extra=`<p class="tl-sum">${money(paid,currency)}${sub&&a.subscription?.name?` · ${esc(a.subscription.name)}`:''}</p>`;keys=['paymentStatus','paidMinor','balanceDueMinor'];}
-    else if(e.action==='booking.cancelled'){title='Отмена';const reason=a.cancellationReason||b.cancellationReason;
-      extra=`<p class="tl-sum">${esc(hoursBefore(b.startsAt||a.startsAt,e.createdAt))}${reason?` · ${esc(reason)}`:''}</p>${(a.chargeMinor||0)>0?`<p class="tl-sum">Удержание: ${money(a.chargeMinor,currency)}</p>`:''}`;keys=['refundDueMinor'];}
-    else if(e.action==='booking.refund'){title='Возврат';keys=['refundDueMinor','paidMinor','paymentStatus'];}
-    else if(e.action==='booking.no_show')title='Неявка';
-    else if(e.action==='booking.completed')title='Аренда завершена';
-    const rows=e.action==='booking.created'||e.action==='booking.completed'?[]:tlFmt.changes(b,a).filter(x=>!keys||keys.some(k=>tlFmt.changes({[k]:b[k]},{[k]:a[k]}).some(y=>y.label===x.label)));
-    return `<li class="tl-ev"><span class="tl-dot" aria-hidden="true"></span><div class="tl-ev-body"><div class="tl-ev-head"><strong>${esc(title)}</strong><span class="small muted">${esc(tlWhen(e.createdAt))}</span></div><p class="small muted">${esc(tlWho(e.actor))}</p>${extra}${diffLines(rows)}</div></li>`;
-  }
-  function timelineBookings(r){
-    if(!r.bookings.length)return '<p class="muted small th-empty">Бронирований нет.</p>';
-    const days=new Map();for(const b of r.bookings){const k=dateKey(b.startsAt,zone);if(!days.has(k))days.set(k,[]);days.get(k).push(b);}
-    const keys=[...days.keys()].sort().reverse();
-    const pay={paid:'Оплачено',partial:'Частично оплачено',unpaid:'Не оплачено',refund_due:'К возврату',refunded:'Возвращено'};
-    const card=b=>{const price=b.chargeMinor??b.amountMinor;
-      return `<details class="tl-card status-${esc(b.status)}"><summary><div class="tl-sum-top"><strong>${esc(b.roomName||b.roomCode)}</strong><span>${time(b.startsAt,zone)}–${time(b.endsAt,zone)}</span></div>
-        <div class="tl-sum-meta"><span>${esc(hoursText(b.durationMinutes))}</span><span>${b.clientCount} ${plural(b.clientCount,'клиент','клиента','клиентов')}</span><span>${b.discountMinor>0?`<s class="muted">${money(price+b.discountMinor,currency)}</s> `:''}${money(price,currency)}</span>${b.giftDiscount?`<b class="gift-badge"><span class="gb-word">Скидка </span>${b.giftDiscount.percent}%</b>`:''}</div>
-        <div class="tl-chips"><span class="tl-chip">${esc(statusText[b.status]||b.status)}</span>${b.status==='cancelled'&&!b.paidMinor?'':`<span class="tl-chip ${b.paymentStatus==='paid'?'is-ok':['awaiting','partial'].includes(b.paymentStatus)?'is-warn':''}">${esc(paymentText[b.paymentStatus]||'')}</span>`}</div></summary>
-        <ol class="tl-list">${b.events.slice().sort((x,y)=>Date.parse(y.createdAt)-Date.parse(x.createdAt)).map(bookingEvent).join('')||'<li class="small muted">Записей нет.</li>'}</ol>
-        <button type="button" class="text-button small" data-booking="${esc(b.id)}">Открыть бронь</button></details>`;};
-    return `${keys.map(k=>`<section class="tl-day"><h3 class="tl-day-title">${esc(tlDay(k))}</h3>${days.get(k).sort((x,y)=>Date.parse(x.startsAt)-Date.parse(y.startsAt)).map(card).join('')}</section>`).join('')}${r.truncated?'<p class="small muted">Показаны последние 400 бронирований.</p>':''}`;
-  }
-  function otherEvent(e){
-    return `<li class="tl-ev"><span class="tl-dot" aria-hidden="true"></span><div class="tl-ev-body"><div class="tl-ev-head"><strong>${esc(e.label||'Действие')}</strong><span class="small muted">${time(e.createdAt,zone)}</span></div><p class="small muted">${esc(tlWho(e.actor))}</p>${diffLines(tlFmt.changes(e.before,e.after))}</div></li>`;
-  }
-  function timelineOther(r){
-    const group=list=>{const days=new Map();for(const e of list){const k=dateKey(e.createdAt,zone);if(!days.has(k))days.set(k,[]);days.get(k).push(e);}
-      return [...days.keys()].sort().reverse().map(k=>`<section class="tl-day"><h3 class="tl-day-title">${esc(tlDay(k))}</h3><ol class="tl-list card">${days.get(k).map(otherEvent).join('')}</ol></section>`).join('');};
-    return `${r.other.length?group(r.other):'<p class="muted small th-empty">Других действий нет.</p>'}
-      ${r.archive.length?`<details class="history tl-archive"><summary>Архив действий · ${r.archive.length}</summary>${group(r.archive.map(e=>({...e,label:e.label||'Запись старого формата'})))}</details>`:''}`;
   }
   function linkModal(title,r,hint){
     modal(title,`<p>${esc(hint)} Действует до ${esc(new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(r.expiresAt)))}.</p><label>Ссылка<input id="link-url" readonly value="${esc(r.url)}"></label><div class="dialog-footer"><button class="primary" id="link-copy">Скопировать</button></div>`);
