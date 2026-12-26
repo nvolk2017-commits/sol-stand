@@ -39,3 +39,6 @@
 #ks-body .session-line .chev,#home-kiosk .chev,#ks-hist .chev{color:var(--brown)}#card-tab #ks-hist,#sc-luchi{margin-top:12px;display:grid;gap:12px}#ks-hist{display:grid;gap:12px}#sc-luchi:empty{display:none}
 @media(max-width:620px){.lc-grid{grid-template-columns:1fr 1fr;gap:10px}.ks-var{grid-template-columns:1fr auto}.ks-acts{grid-column:1/-1}.ks-acts button{flex:1}.ks-stock{text-align:right}.ks-vrow{grid-template-columns:1fr 1fr 1fr}.ks-vrow label:first-child{grid-column:1/-1}.ks-vrow [data-drop]{grid-column:1/-1;justify-self:start}.lc-coupon{grid-template-columns:1fr 96px}}
 .trainer-shell .app-header nav .nav-plus svg{display:block}
+
+.lc-pic-big.is-variant{background:#fff}.lc-pic-big.is-variant img{object-fit:contain}
+.lc-pic-big.is-variant img{padding:10px;box-sizing:border-box}

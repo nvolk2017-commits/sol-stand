@@ -1,6 +1,6 @@
 // Runs before the app: the clock of the stand, the bridge to the worker and the strip on top.
 (() => {
-  const BUILD = '3fce873598', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
+  const BUILD = 'abc830c547', START = Date.parse('2026-12-21T09:00:00.000Z'), BASE = new URL('.', document.currentScript.src).href, R = Date;
   const PEOPLE = {"trainer":"Тренер · Алиса","trainer2":"Тренер · Марк","trainer3":"Тренер · Соня","trainer4":"Тренер · Лев","trainer5":"Тренер · Ева","trainer6":"Тренер · Дина","client":"Клиент · Вера","admin":"Администратор","owner":"Владелец"}, key = n => `sol-stand:${n}`, load = n => { try { return localStorage.getItem(key(n)); } catch { return null; } }, save = (n, v) => { try { if (v === null) localStorage.removeItem(key(n)); else localStorage.setItem(key(n), v); } catch {} };
   const fresh = load('build') !== BUILD; if (fresh) { save('offset', String(START - R.now())); save('build', null); }
   const offset = Number(load('offset') || START - R.now()), asked = new URLSearchParams(location.search).get('role'); if (PEOPLE[asked]) save('role', asked);

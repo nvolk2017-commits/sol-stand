@@ -84,3 +84,6 @@ html.mk .rs-presale .rs-day-main{display:grid;gap:2px;line-height:1.45}
 html.mk body .rs-presale label.rs-clients{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:13px}html.mk .rs-presale .rs-clients select{width:auto;min-width:78px;margin:0}
 html.mk .mf-wait .bstatus:before{display:none}html.mk .mf-wait .bstatus svg{width:15px;height:15px;fill:none;stroke:currentColor;color:inherit;opacity:1}
 html.mk body .nothing>.sbutton{display:block;width:fit-content;margin:14px auto 0}
+
+/* Снимок выбранного цвета носков: не касается края и не теряет деталей */
+html.mk .artSOL img.giftPic.gift1.ownPic{height:88%;top:6%;filter:none}

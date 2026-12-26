@@ -16,6 +16,13 @@ const PATHS={ray:'<circle cx="12" cy="12" r="3.6"/><path d="M12 3v3.2M12 17.8V21
 export const lcIcon=(name,size=24)=>`<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]||PATHS.box}</svg>`;
 export const ORDER_STATUS={pending:'Ожидает выдачи',issued:'Выдан',cancelled:'Отменен',expired:'Истек срок резерва',returned:'Возвращен'};
 export const goodsName=o=>`${o.productName}${o.variantName?` · ${o.variantName}`:''}`;
+// Снимок выбранного вкуса или цвета. Для остальных вариантов — общее фото товара.
+const VARIANT_PICS={shake:{'ваниль':'vanilla','клубника':'strawberry','шоколад':'chocolate','кофе':'coffee'},socks:{'черные':'black','розовые':'pink','голубые':'blue','бежевые':'beige','сиреневые':'lilac'}};
+const PIC_ROOT='/sol-stand/assets/maket/gifts/';
+export const variantPic=(icon,name)=>{const x=VARIANT_PICS[icon]?.[String(name||'').trim().toLowerCase().replace(/ё/g,'е')];return x?`${PIC_ROOT}${icon}-${x}.webp`:null;};
+// Снимки загружаются заранее, чтобы при выборе картинка менялась сразу.
+const preloadPics=(p,icon)=>p.variants.forEach(v=>{const src=variantPic(icon,v.name);if(src)new Image().src=src;});
+const variantLabel=icon=>({shake:'Вкус',socks:'Цвет'})[icon]||'Вариант';
 export const productPic=(p,icon)=>p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async">`:`<span class="lc-noimg">${lcIcon(icon||'box',44)}</span>`;
 const fail=e=>`<div class="error" role="alert">${esc(e.message)}</div>`;
 export const historyRows=(entries,zone,{staff=false}={})=>entries.map(e=>`<li class="lc-line"><span><strong>${esc(e.label)}</strong><span class="small muted">${esc(fullDate(e.createdAt,zone))}, ${time(e.createdAt,zone)}${e.startsAt?` · ${esc(e.roomName||'')}, ${esc(fullDate(e.startsAt,zone))}`:''}${e.trainerName?` · ${esc(e.trainerName)}`:''}${staff?` · ${esc(e.actorName)}`:''}</span>${e.reason?`<span class="small muted">${esc(e.reason)}</span>`:''}</span><strong class="lc-delta${e.amount>0?' is-plus':''}">${e.amount>0?'+':'−'}${num(Math.abs(e.amount))}</strong></li>`).join('');
@@ -75,11 +82,12 @@ export function createLuchi({role,zone,currency='RUB',openBooking=null}){
     draw();
   }
   function productModal(p,icon,done){
+    preloadPics(p,icon);
     let v=p.variants.find(x=>x.available>0)||p.variants[0],n=1,requestKey=key();
     const draw=()=>{
       const total=v.priceRays*n,short=total-shop.balance,out=v.available<1;
-      modal(p.name,`<div class="lc-product"><span class="lc-pic lc-pic-big">${productPic(p,icon)}</span>${p.description?`<p>${esc(p.description)}</p>`:''}
-        ${p.variants.length>1?`<div class="chips">${p.variants.map(x=>`<button type="button" class="chip-option" data-v="${esc(x.id)}" aria-pressed="${x===v}"${x.available<1?' data-out':''}>${esc(x.name||'Обычный')}${x.available<1?' — нет':''}</button>`).join('')}</div>`:v.name?`<p class="muted">${esc(v.name)}</p>`:''}
+      modal(p.name,`<div class="lc-product"><span class="lc-pic lc-pic-big${variantPic(icon,v.name)?' is-variant':''}">${productPic({...p,photo:variantPic(icon,v.name)||p.photo},icon)}</span>${p.description?`<p>${esc(p.description)}</p>`:''}
+        ${p.variants.length>1?`<div class="chips" role="group" aria-label="${variantLabel(icon)}">${p.variants.map(x=>`<button type="button" class="chip-option" data-v="${esc(x.id)}" aria-pressed="${x===v}"${x.available<1?' data-out':''}>${esc(x.name||'Обычный')}${x.available<1?' — нет':''}</button>`).join('')}</div>`:v.name?`<p class="muted">${esc(v.name)}</p>`:''}
         <div class="lc-qty"><span>Количество</span><span class="lc-step"><button type="button" class="secondary" id="lc-less" aria-label="Меньше"${n<2?' disabled':''}>−</button><output>${n}</output><button type="button" class="secondary" id="lc-more" aria-label="Больше"${n>=v.available?' disabled':''}>+</button></span></div>
         <div class="pay-line"><span>Спишется</span><strong>${esc(rays(total))}</strong></div><div class="pay-line"><span>${short>0?'Не хватает':'Останется на балансе'}</span><span>${esc(rays(short>0?short:-short))}</span></div>
         <div id="lc-error" class="error" hidden></div><button type="button" class="primary big" id="lc-buy"${out||short>0?' disabled':''}>${out?'Нет в наличии':'Купить за Лучи'}</button></div>`);
@@ -139,7 +147,7 @@ export function createLuchi({role,zone,currency='RUB',openBooking=null}){
   const BACKTIME='<svg viewBox="0 0 24 24"><path d="M2.6 8.5a9.3 9.3 0 1 1 .35 8M2.5 4v4.7H7M12 6.6V12l3.6 2.5"/></svg>';
   const GIFT={shake:['/sol-stand/assets/maket/gift-cocktail.webp','gift0'],socks:['/sol-stand/assets/maket/gift-socks.webp','gift1'],bar:['/sol-stand/assets/maket/gift-bar.webp','gift2']};
   const iconOf=p=>shop.categories.find(c=>c.id===p?.categoryId)?.icon;
-  const art=p=>{const g=GIFT[iconOf(p)],src=p?.photo||g?.[0];return `<i class="artSOL${src?'':' mf-noart'}">${src?`<img class="giftPic ${p.photo?'':g[1]}" src="${esc(src)}" alt="" decoding="async">`:/шопп?ер|сумк/i.test(p?.name||'')?BAG:lcIcon(iconOf(p)||'gift',56)}</i>`;};
+  const art=(p,name)=>{const g=GIFT[iconOf(p)],own=variantPic(iconOf(p),name),src=own||p?.photo||g?.[0];return `<i class="artSOL${src?'':' mf-noart'}">${src?`<img class="giftPic ${own||!p.photo?g[1]:''}${own?' ownPic':''}" src="${esc(src)}" alt="" decoding="async">`:/шопп?ер|сумк/i.test(p?.name||'')?BAG:lcIcon(iconOf(p)||'gift',56)}</i>`;};
   const reserve=()=>`${shop.reserveHours} ${plural(shop.reserveHours,'час','часа','часов')}`;
   const unitCta=(text,n)=>`<span class="mf-unit">${text} ${rayN(n)}</span>`;
   const guide=p=>{const perk=shop.privileges[0],sample=12*p.trainerPercent;return `<div class="solCopy rayGuide"><p>Лучи — бонусы SÕL. Их можно обменять на подарки и привилегии в разделе «Мои лучи».</p>
@@ -194,7 +202,7 @@ export function createLuchi({role,zone,currency='RUB',openBooking=null}){
     if(!grid.isConnected||!current())return;
     const now=o.orders.filter(x=>x.status==='pending'),past=o.orders.filter(x=>x.status!=='pending'),free=c.coupons.filter(x=>x.status==='available'),used=c.coupons.filter(x=>x.status!=='available');
     const line=(attr,title,sub,sum)=>`<li><button type="button" ${attr}><span>${title}<small>${sub}</small></span><b>${sum}</b></button></li>`;
-    grid.innerHTML=now.length||past.length||c.coupons.length?`${now.map(x=>`<button type="button" class="icebox goodSOL" data-o="${esc(x.id)}">${art(productOf(x))}<b>${esc(goodsName(x))}${x.quantity>1?` × ${x.quantity}`:''}</b><span><em>Показать подарок</em>${arrow()}</span></button>`).join('')}
+    grid.innerHTML=now.length||past.length||c.coupons.length?`${now.map(x=>`<button type="button" class="icebox goodSOL" data-o="${esc(x.id)}">${art(productOf(x),x.variantName)}<b>${esc(goodsName(x))}${x.quantity>1?` × ${x.quantity}`:''}</b><span><em>Показать подарок</em>${arrow()}</span></button>`).join('')}
       ${free.length?`<div class="perkArea"><h2>Мои скидки</h2>${free.map(x=>vip(x,`data-c="${esc(x.id)}"`,'Применить',`${esc(x.description||'На одно бронирование')}${x.expiresAt?`<br>До ${esc(fullDate(x.expiresAt,zone))}`:''}`)).join('')}</div>`:''}
       ${past.length||used.length?`<div class="perkArea"><h2>Прошлые обмены</h2><ul class="icebox mf-lines">${past.map(x=>line(`data-o="${esc(x.id)}"`,esc(goodsName(x)),`${ORDER_STATUS[x.status]} · ${esc(when(x.closedAt||x.issuedAt||x.createdAt))}`,rayN(x.totalRays))).join('')}${used.map(x=>line(x.bookingId?`data-b="${esc(x.bookingId)}"`:'disabled',`Скидка ${num(x.percent)}%`,x.status==='used'&&x.bookingStartsAt?`${esc(x.roomName||'')} · ${esc(when(x.bookingStartsAt))}`:'Срок истек',x.discountMinor?`−${money(x.discountMinor,currency)}`:'')).join('')}</ul></div>`:''}`
       :'<div class="nothing icebox"><b>Пока нет подарков</b><p>Обменяйте лучи на подарок в каталоге.</p><button type="button" class="sbutton" data-all>В каталог</button></div>';
@@ -204,10 +212,11 @@ export function createLuchi({role,zone,currency='RUB',openBooking=null}){
   }
   const productOf=o=>shop.products.find(p=>p.name===o.productName)||{name:o.productName,photo:o.photo};
   function redeem(p,refresh){
+    preloadPics(p,iconOf(p));
     let v=p.variants.find(x=>x.available>0)||p.variants[0],n=1,requestKey=key();
     const draw=()=>{const total=v.priceRays*n,rest=shop.balance-total,out=v.available<1;
-      modal('Обмен лучей',`<div class="claimSOL">${art(p)}<b>${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}
-        ${p.variants.length>1?`<div class="mf-chips" role="group" aria-label="Вариант">${p.variants.map(x=>`<button type="button" class="sbutton" data-v="${esc(x.id)}" aria-pressed="${x===v}"${x.available<1?' disabled':''}>${esc(x.name||'Обычный')}</button>`).join('')}</div>`:v.name?`<p>${esc(v.name)}</p>`:''}
+      modal('Обмен лучей',`<div class="claimSOL">${art(p,v.name)}<b>${esc(p.name)}</b>${p.description?`<p>${esc(p.description)}</p>`:''}
+        ${p.variants.length>1?`<div class="mf-chips" role="group" aria-label="${variantLabel(iconOf(p))}">${p.variants.map(x=>`<button type="button" class="sbutton" data-v="${esc(x.id)}" aria-pressed="${x===v}"${x.available<1?' disabled':''}>${esc(x.name||'Обычный')}</button>`).join('')}</div>`:v.name?`<p>${esc(v.name)}</p>`:''}
         ${v.available>1?`<div class="mf-step"><span>Количество</span><button type="button" class="sbutton" id="lc-less" aria-label="Меньше"${n<2?' disabled':''}>−</button><output>${n}</output><button type="button" class="sbutton" id="lc-more" aria-label="Больше"${n>=v.available?' disabled':''}>+</button></div>`:''}
         <p>${rest<0?`Не хватает ${rayN(-rest)}.`:`После обмена останется ${rayN(rest)}.<br>Подарок отложим для вас на ${reserve()}.`}</p><div id="lc-error" class="error" hidden></div>
         ${rest<0||out?'<button type="button" class="sbutton" id="lc-rules">Правила программы «Лучи»</button>':`<button type="button" class="cta primarySOL" id="lc-buy">${unitCta('Обменять за',total)}</button>`}</div>`);
@@ -226,7 +235,7 @@ export function createLuchi({role,zone,currency='RUB',openBooking=null}){
   }
   function showGift(o,refresh,fresh=false){
     const waiting=o.status==='pending';
-    modal(fresh?'Подарок ваш':'Мой подарок',`<div class="claimSOL">${art(productOf(o))}<b>${esc(goodsName(o))}${o.quantity>1?` × ${o.quantity}`:''}</b><p>Заказ № ${o.number} от ${esc(fullDate(o.createdAt,zone))} · ${rayN(o.totalRays)}</p>
+    modal(fresh?'Подарок ваш':'Мой подарок',`<div class="claimSOL">${art(productOf(o),o.variantName)}<b>${esc(goodsName(o))}${o.quantity>1?` × ${o.quantity}`:''}</b><p>Заказ № ${o.number} от ${esc(fullDate(o.createdAt,zone))} · ${rayN(o.totalRays)}</p>
       <p>${waiting?`Покажите карточку администратору до ${esc(when(o.reserveUntil))}.<br>Если не успеете, лучи вернутся сами.`:`${ORDER_STATUS[o.status]}${o.closeReason?`. ${esc(o.closeReason)}`:''}`}</p><div id="lc-error" class="error" hidden></div>
       ${fresh?'<button type="button" class="cta primarySOL" id="lc-ok">Готово</button>':''}${o.canCancel?'<button type="button" class="sbutton" id="lc-cancel">Отменить заказ</button>':''}</div>`);
     $('#lc-ok')?.addEventListener('click',closeModal);
