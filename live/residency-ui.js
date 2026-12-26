@@ -1,6 +1,6 @@
 import {api,scoped} from './api.js';
 import {$,$$,esc,key,money,option,modal,closeModal,toast,errorBox,clearError,busy,plural,dateKey} from './ui.js';
-import {pw,back,flow,box,fold,arrow,icon,CROSS,loading as mkLoading,failed,nothing,tabs as glassTabs} from './maket.js';
+import {brandmark,pw,back,flow,box,fold,arrow,icon,CROSS,loading as mkLoading,failed,nothing,tabs as glassTabs} from './maket.js';
 import {createResidencyOwner} from './residency-owner.js';
 import {hourglass,mountHourglass} from './hourglass.js';
 
@@ -21,6 +21,7 @@ export function createResidencyUI(ctx){
   const dayMonth=d=>fmt({day:'numeric',month:'long',timeZone:'UTC'},noon(d));
   const monthName=m=>fmt({month:'long',year:'numeric',timeZone:'UTC'},noon(m)).replace(/\s*г\.$/,''),cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
   const moment=iso=>fmt({day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:zone},new Date(iso)).replace(' в ',', ');
+  const monthWord=m=>fmt({month:'long',timeZone:'UTC'},noon(m));
   const dayOf=iso=>fmt({day:'numeric',month:'long',timeZone:zone},new Date(iso));
   const roomName=c=>ctx.config.rooms.find(r=>r.code===c)?.name||String(c||'').replace(/_/g,' ');
   const rentals=n=>`${n} ${plural(n,'аренда','аренды','аренд')}`,rentalsAcc=n=>`${n} ${plural(n,'аренду','аренды','аренд')}`,dates=n=>`${n} ${plural(n,'дата','даты','дат')}`,clients=n=>`${n} ${plural(n,'клиент','клиента','клиентов')}`;
@@ -50,15 +51,9 @@ export function createResidencyUI(ctx){
     if(!booked)return free?`${free%10===1&&free%100!==11?'Доступна':'Доступно'} ${dates(free)} для бронирования`:'Сейчас нет доступных дат';
     return free?`${booked%10===1&&booked%100!==11?'Забронирована':'Забронировано'} ${booked} из ${ofDates(booked+free)}`:'Все даты забронированы';
   }
-  const presaleLink=(i,more='')=>`<div class="rs-slot"><a href="#/presale?interval=${esc(i.id)}"><span class="rs-slot-main"><strong>${EVERY[i.weekday]}</strong><b>${span(i)}</b><span>${esc(hall(i))} · ${i.durationMinutes} минут</span><span class="rs-slot-state">${datesStatus(i)==='Все даты забронированы'?I.ok:I.open}${datesStatus(i)}</span></span>${I.go}</a>${more}</div>`;
-  function statusCard(me,{profile=false}={}){
-    const c=me.current,link=(href,text)=>`<a class="rs-link" href="${href}">${text}</a>`,own=profile?'':link('#/profile?tab=residency','Мое резидентство'),bookings=`<a class="rs-cta" href="#/history">Мои бронирования ${I.go}</a>`;
-    if(me.state==='none'||me.state==='off'||!c)return `<section class="card home-card rs-card is-light"><div class="rs-head"><h2>SÕL Resident</h2>${SUN}</div><p class="rs-title">Твое привычное время в SÕL</p><p class="rs-note">Бронируй залы регулярно в одно и то же время и получай доступ к ранней записи за три дня до ее открытия для всех.</p>${me.enabled&&!me.progress.length?`<p class="rs-note">Следующая предзапись: <strong>${cap(esc(monthName(me.next.presaleMonth)))}</strong>, ${esc(at(me.next.presaleAt))}</p>`:''}<div class="rs-foot">${profile?'<button type="button" class="text-button rs-link" data-how>Как стать резидентом</button>':link('#/profile?tab=residency&part=how','Как стать резидентом')}</div></section>`;
-    const dark=body=>`<section class="card home-card rs-card is-resident"><div class="rs-head"><h2>SÕL Resident</h2>${SUN}</div>${body}</section>`;
-    if(c.open)return dark(`<p class="rs-open">${I.open}Предзапись открыта</p><p class="rs-month-name">${cap(esc(monthName(c.month)))}</p><p class="rs-note">До ${esc(at(c.openAt))}</p><div class="rs-slots">${c.intervals.map(i=>presaleLink(i,profile?regularity(i):'')).join('')}</div>${own?`<div class="rs-foot">${own}</div>`:''}`);
-    return dark(`<p class="rs-note rs-over">Следующая предзапись</p><p class="rs-month-name">${cap(esc(monthName(me.next.presaleMonth)))}</p><p>${esc(at(me.next.presaleAt))}</p><p class="rs-note">Спасибо, что выбираешь SÕL.</p><div class="rs-foot">${me.state==='closed'?bookings:''}${own}</div>`);
-  }
-  // §6.1: eight weeks as eight cells — a colour, a sign and a date; a press tells the rest.
+  // Что сейчас с ранней записью — по единому календарю сервера: ждем ее, она открыта для тебя или идет для резидентов.
+  const phaseOf=(me,now=Date.parse(me.now))=>{const g=hourglass(now,me.hourglass);return {...g,mode:me.current?.open?'mine':g.state==='presale'?'others':'next'};};
+    // §6.1: eight weeks as eight cells — a colour, a sign and a date; a press tells the rest.
   const WEEK={held:['Аренда состоялась','Состоялось',I.ok],excluded:['Дата не учитывается в статистике','Не учитывается',I.skip],missed:['Аренда не состоялась','Не состоялось',I.miss]};
   function regularity(i){
     const s=i.stats;if(!s||!i.weeks?.length)return i.source==='manual'?`<p>${icon('tick')}Это время закреплено за тобой студией.</p>`:'';
@@ -69,9 +64,13 @@ export function createResidencyUI(ctx){
   function wireRegularity(root){$$('[data-week]',root).forEach(b=>b.onclick=()=>{
     const box=$('.rs-week-say',b.closest('.rs-reg')),on=b.getAttribute('aria-pressed')!=='true';$$('[data-week]',b.closest('.rs-reg')).forEach(x=>x.setAttribute('aria-pressed',String(on&&x===b)));box.hidden=!on;if(!on)return;
     box.innerHTML=`<p><strong>${esc(dayMonth(b.dataset.week))}</strong><br>${WEEK[b.dataset.result][0]}</p>${b.dataset.of?'<button type="button" class="text-button">Открыть бронирование</button>':''}`;$('button',box)?.addEventListener('click',()=>ctx.openDetail(b.dataset.of));});}
+  const homeHtml=me=>{const [kicker,month,note]=phaseText(phaseOf(me),me);return `${brandmark}<div class="label">${kicker}</div><h2>${cap(esc(month))}</h2><span class="time">${esc(note)}</span><span class="lensArrow" aria-hidden="true">→</span>`;};
+  // Через границу месяца карточка переходит сама, даже если приложение открыто.
+  let homeTimer=null;
+  const atEdge=(me,since,run)=>{const g=phaseOf(me),now=Date.parse(me.now)+Date.now()-since,late=g.mode==='others'&&now-g.open<120000;return g.until?setTimeout(run,late?8000:Math.min(3600000,Math.max(0,g.until-now)+1500)):null;};
   async function homeCard(host){
-    if(!host)return;
-    try{const {me,savedAt}=await loadMe();if(!host.isConnected)return;if(me.state==='off'){host.hidden=true;return;}host.hidden=false;host.innerHTML=stale(savedAt)+statusCard(me);}
+    clearTimeout(homeTimer);if(!host)return;
+    try{const {me,savedAt}=await loadMe();if(!host.isConnected)return;if(!me.enabled||savedAt){host.hidden=true;return;}host.hidden=false;host.innerHTML=homeHtml(me);if(!savedAt)homeTimer=atEdge(me,Date.now(),()=>{if(host.isConnected)homeCard(host);});}
     catch{if(host.isConnected){host.hidden=true;}}
   }
   const plain=t=>String(t||'').replace(/ё/g,'е');
@@ -89,21 +88,23 @@ export function createResidencyUI(ctx){
   const given=i=>i.source==='manual'?stateLine('res','Это время закреплено за тобой студией.'):'';
   const confirmedCard=(i,me)=>slotCard(i,stateLine('tick',`Подтверждено на ${esc(monthName(me.current.month))}`)+stateLine('clock','Предзапись завершена')+given(i),monthsPast(i,me));
   const openCard=(i,me)=>{const all=datesStatus(i)==='Все даты забронированы';return slotCard(i,`${stateLine(all?'tick':'book',datesStatus(i))}${given(i)}<a class="${all?'sbutton':'cta'}" href="#/presale?interval=${esc(i.id)}">${all?'Посмотреть даты':'Выбрать даты'}</a>`,monthsPast(i,me),'rs-slot');};
-  const campaignOf=me=>me.current?.open?{month:me.current.month,open:true}:{month:me.next.presaleMonth,open:false};
   // Плашка с песочными часами: текст зависит только от границ месяца, которые прислал сервер (ТЗ 26.12.2026).
-  function heroText(g,me){
+  function phaseText(g,me){
     const month=g.month||me.next?.presaleMonth,name=month?monthName(month):'';
-    const [kicker,note]=g.state==='presale'?['Предзапись открыта',`С ${dayOf(g.open)}`]:g.state==='general'?['Общая запись',`С ${dayOf(g.general)}`]:['Следующая предзапись',g.state==='running'?at(g.open):'Дата уточняется'];
+    return g.state!=='presale'?['Следующая предзапись',name,g.state==='running'?at(g.open):'Дата уточняется']:me.current?.open?['Предзапись открыта',name,`Открыто до ${dayOf(g.general)}`]:['Общая запись',name,`Откроется ${at(g.general)}`];
+  }
+  function heroText(g,me){
+    const [kicker,name,note]=phaseText(g,me);
     return `<small>${kicker}</small>${name?`<strong${name.length>12?' class="is-long"':''}>${esc(name)}</strong>`:''}<span>${esc(note)}</span>`;
   }
   // Окно-«билет» на главной: один раз на кампанию, показ запоминается на устройстве.
   async function campaign(){
     if(staff)return;let me;try{const r=await loadMe();if(r.savedAt)return;me=r.me;}catch{return;}
-    if(!me.enabled||!me.next)return;const c=campaignOf(me),seen=`sol-resident-campaign-${ctx.session.user.id}-${c.month}`;
+    if(!me.enabled||!me.next)return;const g=phaseOf(me),seen=`sol-resident-campaign-${ctx.session.user.id}-${g.month||me.next.presaleMonth}-${g.mode}`;
     try{if(localStorage.getItem(seen))return;}catch{return;}
     if($('dialog[open]')||!/^#?\/?(home)?$/.test(location.hash))return;
     modal('Резидентство','');
-    $('#dialog-body').innerHTML=`<div class="pcard ruby resIntro"><button type="button" class="resX" aria-label="Закрыть">${CROSS}</button>${pw}<div class="resBody"><h2 id="dialog-title" class="kicker">Резидентство</h2><strong>${esc(monthName(c.month))}</strong><span>${c.open?`Предзапись открыта до ${esc(at(me.current.openAt))}`:`Предзапись с ${esc(at(me.next.presaleAt))}`}</span></div><div class="resActions"><button type="button" class="resMore">Подробнее ${arrow()}</button><button type="button" data-later>Позже</button></div></div>`;
+    $('#dialog-body').innerHTML=`<div class="pcard ruby resIntro"><button type="button" class="resX" aria-label="Закрыть">${CROSS}</button>${pw}<div class="resBody"><h2 id="dialog-title" class="kicker">Резидентство</h2><strong>${esc(monthName(g.month||me.next.presaleMonth))}</strong><span>${g.mode==='mine'?`Предзапись открыта до ${esc(dayOf(g.general))}`:g.mode==='others'?`Общая запись откроется ${esc(at(g.general))}`:`Следующая предзапись: ${esc(at(me.next.presaleAt))}`}</span></div><div class="resActions"><button type="button" class="resMore">Подробнее ${arrow()}</button><button type="button" data-later>Позже</button></div></div>`;
     try{localStorage.setItem(seen,'1');}catch{}
     $('.resX').onclick=$('[data-later]').onclick=closeModal;$('.resMore').onclick=()=>{closeModal();location.hash='#/profile?tab=residency';};
   }
@@ -111,8 +112,10 @@ export function createResidencyUI(ctx){
   const historyList=list=>list.map(h=>fold(`<span>${cap(esc(monthName(h.month)))}<small>${h.intervals.length} ${plural(h.intervals.length,'постоянный интервал','постоянных интервала','постоянных интервалов')}</small></span>`,h.intervals.map(i=>`<div class="mf-past-slot"><b>${DAYS[i.weekday]} · ${span(i)}</b><small>${esc(hall(i))} · ${i.durationMinutes} минут</small><ul class="rs-pastdates">${i.dates.map(d=>`<li><span>${esc(dayMonth(d.date))}</span><span class="is-${d.state}">${DATE_ICON[d.state]||I.miss}${DATE_STATE[d.state]||''}</span></li>`).join('')}</ul></div>`).join(''))).join('');
   const intervalCards=c=>c.intervals.map(i=>`<details class="rs-int"><summary><span><strong>${DAYS[i.weekday]}, ${span(i)}</strong><span class="small muted">${esc(where(i))}</span></span><span class="small">${i.dates.filter(d=>['booked','held','no_show'].includes(d.state)).length} из ${i.dates.length}</span></summary><ul class="rs-dates">${i.dates.map(dateLine).join('')}</ul></details>`).join('');
   function dateLine(d){return `<li><span>${esc(dayMonth(d.date))}</span><span class="rs-chip is-${d.state}">${DATE_STATE[d.state]||''}${d.roomCode&&['booked','held'].includes(d.state)?` · ${esc(roomName(d.roomCode))}`:''}</span></li>`;}
+  // Первый запуск: даты этого месяца отличаются от обычных.
+  const launchNote=me=>{const p=(me.hourglass||[]).find(p=>Number(fmt({day:'numeric',timeZone:zone},new Date(p.open)))!==me.params.publishDay);return p?` Для первого запуска, на ${esc(monthName(p.month))}: ранняя запись — ${esc(dayOf(p.open))}, общая — ${esc(dayOf(p.general))}.`:'';};
   const RULES=me=>[['Регулярность','Для постоянного часа бронируй один зал в тот же день недели, на то же время и длительность. Учитываются состоявшиеся аренды.'],
-    ['Доступ',`${me.params.publishDay}-го открывается ранняя запись на предоставленные интервалы. ${me.params.openDay}-го начинается общая запись. Остальные часы доступны на общих условиях.`],
+    ['Доступ',`${me.params.publishDay}-го открывается ранняя запись на предоставленные интервалы. ${me.params.openDay}-го начинается общая запись. Остальные часы доступны на общих условиях.${launchNote(me)}`],
     ['Выбор и оплата','Выбирай только нужные даты. Каждая аренда оплачивается отдельно. Закрепленный интервал сам по себе не создает бронь.'],
     ['Управление','Оплатить, перенести или отменить аренду можно в календаре или в <a class="solLink" href="#/history">«Моих бронированиях»</a>.'],
     ['Пересмотр','Постоянные часы пересматриваются ежемесячно с учетом регулярности аренд и доступности залов.']];
@@ -143,7 +146,9 @@ export function createResidencyUI(ctx){
       if(!me.enabled)return;
       // Часы сами меняют состояние на границе; список часов обновляется следом: раннюю запись сервер открывает в течение минуты.
       const refresh=ms=>{clearTimeout(edgeTimer);edgeTimer=setTimeout(()=>{if(host.isConnected&&$('.rs-cabinet',host))profileTab(host,{again:true});},ms);};
-      glassView=mountHourglass($('.resGlass',host),{clock:serverNow,periods:me.hourglass,onPhase:g=>{$('.resHeroText',host).innerHTML=heroText(g,me);refresh(g.state==='presale'?65000:1500);}});
+      glassView=mountHourglass($('.resGlass',host),{clock:serverNow,periods:me.hourglass,onPhase:g=>{if(g.state!=='presale')$('.resHeroText',host).innerHTML=heroText(g,me);refresh(1500);}});
+      // Если ранняя запись началась только что, а ответ сервера еще прежний, спрашиваем снова.
+      const g=phaseOf(me);if(g.mode==='others'&&!savedAt&&Date.parse(me.now)-g.open<120000)refresh(8000);
       awake=()=>{if(!host.isConnected||!$('.rs-cabinet',host)){awake=null;return;}if(Date.now()-since>60000)refresh(0);};
     }catch(e){if(!host.isConnected||again)return;put(failed(e,'rs-again'));$('#rs-again').onclick=()=>profileTab(host);}
   }

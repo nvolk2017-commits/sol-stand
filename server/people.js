@@ -12,4 +12,4 @@ export const PEOPLE = {
   admin: { name: 'Полина Зимина', email: 'polina@stand.example', phone: '+7 900 000-03-01', role: 'administrator', label: 'Администратор' },
   owner: { name: 'Владелец студии', email: 'owner@stand.example', phone: null, role: 'owner', label: 'Владелец' },
 };
-export const SNAPSHOT_AT = '2026-12-21T09:00:00.000Z';
+export const SNAPSHOT_AT = '2026-12-26T09:00:00.000Z';

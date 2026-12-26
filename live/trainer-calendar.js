@@ -147,6 +147,8 @@ export function createTrainerCalendar(ctx){
           ctx.waitlist.offerJoin({roomCode:w.roomCode,startsAt:b.dataset.busy,durationMinutes:w.durationMinutes,clientCount:w.clientCount},{onJoined:slots});});
         if(!all.length&&r.dayStatus&&r.dayStatus!=='open')box.innerHTML=`<p>${r.dayStatus==='closed'?'В этот день студия закрыта.':'Этот день еще не открыт для бронирования.'}</p>`;
         if(!all.length&&r.generalOpensAt)box.innerHTML=`<p>Общая запись на этот месяц откроется ${esc(fullDate(r.generalOpensAt,zone))}, ${time(r.generalOpensAt,zone)}. <a class="text-link" href="#/presale">Предзапись</a></p>`;
+        // Общая запись откроется сама, пока мастер на экране.
+        if(r.generalOpensAt){const left=Date.parse(r.generalOpensAt)-Date.now();if(left<864e5)setTimeout(()=>{if(gen===slotGen&&box.isConnected)slots();},Math.max(5000,left+800));}
         next.disabled=!w.startsAt;
       }catch(e){if(gen===slotGen&&box.isConnected){box.innerHTML='';errorBox($('#wz-error'),e);}}
     }

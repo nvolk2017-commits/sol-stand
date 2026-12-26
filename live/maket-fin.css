@@ -134,3 +134,5 @@ html.mk body .rs-cabinet .resCard>.foldSOL>div{padding:0 0 18px;font:400 13px/1.
 html.mk body .rs-cabinet .resCard>.foldSOL p{margin:0;font:inherit;color:inherit}
 html.mk .rs-cabinet .resMonths{list-style:none;margin:0;padding:0}html.mk .rs-cabinet .resMonths li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}html.mk .rs-cabinet .resMonths b{font-weight:500;color:#650014}
 html.mk .rs-cabinet .faqSOL details[open] details:not([open])>summary svg:last-child{transform:rotate(90deg)!important}
+/* ТЗ 26.12.2026: строка о предзаписи на главной — та же карточка, что «Ближайшая аренда». */
+html.mk main #home-res{margin-top:clamp(14px,4vw,18px)}html.mk main #home-res h2{font-variant-numeric:lining-nums}

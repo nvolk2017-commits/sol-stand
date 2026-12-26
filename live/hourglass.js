@@ -63,12 +63,12 @@ export const SAND={x:1070,y:225,w:300,h:495}; // вырезка зерна из 
 export const sheet=(x,y)=>[x-(y<436?1070:990),y-225];
 
 // ---- Время ----
-/** Режим часов по времени сервера; периоды приходят с сервера. */
+/** Режим часов по времени сервера; периоды приходят с сервера. До ранней записи песок идет, до общей стоит, потом часы перевернуты. */
 export function hourglass(now,periods){
-  const p=Number.isFinite(now)&&(periods||[]).map(q=>({month:q.month,start:Date.parse(q.start),open:Date.parse(q.open),general:Date.parse(q.general),reset:Date.parse(q.reset)})).find(q=>q.start<=now&&now<q.reset);
-  if(!p||!(p.start<p.open&&p.open<p.general&&p.general<p.reset))return {state:'unknown'};
+  const p=Number.isFinite(now)&&(periods||[]).map(q=>({month:q.month,start:Date.parse(q.start),open:Date.parse(q.open),general:Date.parse(q.general)})).find(q=>q.start<=now&&now<q.general);
+  if(!p||!(p.start<p.open&&p.open<p.general))return {state:'unknown'};
   const top=Math.max(0,(p.open-now)/(p.open-p.start));
-  return {...p,state:now<p.open?'running':now<p.general?'presale':'general',top,bottom:1-top,flow:top>0,until:now<p.open?p.open:now<p.general?p.general:p.reset};
+  return {...p,state:now<p.open?'running':'presale',top,bottom:1-top,flow:top>0,until:now<p.open?p.open:p.general};
 }
 
 // ---- Рисунок ----
