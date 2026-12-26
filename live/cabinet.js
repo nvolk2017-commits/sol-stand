@@ -6,6 +6,7 @@ import {detectBrowser,installGuide} from './install-guide.js';
 import {DOCS,legalPage,openLegal} from './legal.js';
 import {createTrainerProfile} from './trainer-profile.js';
 import {mountTimeline} from './history-ui.js';
+import {wink} from './solumi.js';
 import {brandmark,passTile,back,flow,hallPhoto,HALLS,byHall,arrow,bres,loading,failed,nothing,tabs as glassTabs,screen,fold,icon,SAND} from './maket.js';
 
 // ТЗ §4: the trainer cabinet — home, rooms, profile, history, settings, help, documents.
@@ -32,13 +33,13 @@ export function createCabinet(ctx){
     const gallery=[...list].sort((a,b)=>order.indexOf(a.code)-order.indexOf(b.code));
     const rent=(title,text)=>`${brandmark}<div class="label">Ближайшая аренда</div><h2>${title}</h2><span class="time">${text}</span><span class="lensArrow" aria-hidden="true">→</span>`;
     container.innerHTML=flow(`<section class="sec" id="home-news-head" hidden><h2>Новости студии</h2><a href="#/highlights">Все →</a></section><div class="news" id="home-news" hidden></div>
-      <div class="hello"><h1>${greeting()},<br>${esc(firstName())}</h1><img class="sun" src="/sol-stand/assets/maket/solumi.webp" alt="SÕLUMI"></div>
+      <div class="hello"><h1>${greeting()},<br>${esc(firstName())}</h1><span class="sun"><img src="/sol-stand/assets/maket/solumi.webp" alt="SÕLUMI"></span></div>
       <a class="rent" id="home-next" href="#/history">${rent('Мои бронирования','Загружаем…')}</a>
       <div id="home-pass">${passTile()}</div>
       <section class="sec rooms"><h2>Залы студии</h2><a href="#/rooms">Подробнее →</a></section>
       <div class="gallery">${gallery.map(r=>`<a href="#/rooms/${esc(r.code)}"><img src="${esc(HALLS[r.code]?.[0]||roomImage(r)||'')}" style="object-position:50% ${HALLS[r.code]?.[2]??70}%" alt=""><strong>${esc(r.name)}</strong></a>`).join('')}</div>
       <a class="gift" id="home-luchi" href="#/profile?tab=luchi" hidden><div class="present" aria-hidden="true"></div><h2>Собирай лучи —<br>получай подарки</h2><span id="home-rays">В каталог →</span></a>`);
-    ctx.refreshCounts?.();ctx.highlights?.strip($('#home-news'),$('#home-news-head'));ctx.residencyUI?.campaign?.();
+    wink($('.sun',container));ctx.refreshCounts?.();ctx.highlights?.strip($('#home-news'),$('#home-news-head'));ctx.residencyUI?.campaign?.();
     if(ctx.config.capabilities.loyalty!==false)api(scoped('/loyalty/me')).then(r=>{const el=$('#home-luchi');if(!alive()||!el||r.enabled===false||r.active===false)return;el.hidden=false;const n=r.balance??r.available??0;$('#home-rays').textContent=`${new Intl.NumberFormat('ru-RU').format(n)} ${plural(n,'луч','луча','лучей')} · В каталог →`;}).catch(()=>{});
     const [upcoming,subs]=await Promise.allSettled([api(scoped('/my-bookings?status=upcoming')),api(scoped('/trainer-subscriptions'))]);
     if(!alive()||!$('#home-next'))return;

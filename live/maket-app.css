@@ -81,3 +81,10 @@ html.mk .mybook .bres span.bstatus{display:inline-flex;align-items:center;paddin
 html.mk .mybook .bres span.bstatus svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;box-shadow:none;background:none;stroke-width:2}
 html.mk body .practiceSOL .solBox .mk-devices strong,html.mk body #main .mk-devices strong{font:500 14px/1.5 SolManrope,Arial;color:#3b3739;margin:0;letter-spacing:.01em}html.mk .mk-devices li[hidden]{display:none}
 html.mk body #main .solBox:has(.gallery-add,.mk-check,[name="catalogVisible"],.chips,textarea){padding-bottom:16px}html.mk body #main .solBox:has(.mk-check){padding-top:16px}
+
+/* Солуми: веко поверх картинки на главной и живая картинка в «Моих лучах» */
+html.mk .sun>img{display:block;width:100%}
+html.mk .sun>i{position:absolute;left:55.249%;top:35.359%;width:16.575%;height:24.309%;background:url(/sol-stand/assets/maket/solumi-wink.webp) 0 0/1000% 100% no-repeat}
+html.mk .sun>i[hidden]{display:none}
+html.mk .peek>canvas{position:absolute;inset:0 -2.25%;width:104.5%;height:100%;z-index:-1;pointer-events:none;filter:saturate(.76);mask-image:linear-gradient(black 92%,transparent),linear-gradient(90deg,transparent,black 2%,black 98%,transparent),linear-gradient(transparent,black 6%),linear-gradient(transparent 35%,black 46%),radial-gradient(ellipse 32% 40% at 68% 32%,black 70%,transparent 99%);mask-composite:intersect,intersect,intersect,add}
+html.mk .peek.breathing:before{display:none}

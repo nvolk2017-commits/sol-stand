@@ -1,3 +1,4 @@
+import {breathe} from './solumi.js';
 import {api,scoped} from './api.js';
 import {$,$$,esc,key,money,fullDate,time,modal,closeModal,toast,errorBox,clearError,busy,plural,mk} from './ui.js';
 import {rayUnit,BAG,back,flow,tabs,arrow,fields,loading,failed,nothing} from './maket.js';
@@ -157,6 +158,7 @@ export function createLuchi({role,zone,currency='RUB',openBooking=null}){
       <div class="faqSOL"><details class="inlineRules"><summary><span class="mini" aria-hidden="true">${STAR}</span>Правила программы «Лучи»${arrow()}</summary>${guide(me.programme)}</details>
       <details id="ray-history"><summary><span class="mini" aria-hidden="true">${BACKTIME}</span>История лучей${arrow()}</summary><div class="answerSOL"></div></details></div>
       <h2>Каталог подарков</h2>${tabs([['all','Все'],['mine','Мои подарки']],part,'part','Каталог подарков')}<div id="rewardGrid"></div></div>`);
+    breathe($('.peek',host));
     const grid=$('#rewardGrid',host),log=$('#ray-history',host);
     const show=()=>part==='mine'?myGifts(grid,refresh,()=>pick('all'),()=>part==='mine'):catalogue(grid,refresh);
     const pick=k=>{part=k;$$('[data-part]',host).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.part===k)));show();};
