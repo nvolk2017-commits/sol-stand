@@ -31,6 +31,7 @@ import {shell,studioMenu,dockIcon,BELL,QR} from './maket.js';
 import {WINTER} from './maket-art.js';
 import {createHighlights} from './highlights.js';
 import {openMyQR} from './my-qr.js';
+import {liquidGlass} from './glass.js';
 // 13.10.2026: the web font never holds the first paint — a slow fonts server
 // would otherwise leave a white screen; the system font shows until it loads.
 {const f=document.getElementById('font-css');if(f){if(f.sheet)f.media='all';else f.addEventListener('load',()=>{f.media='all';},{once:true});}}
@@ -38,6 +39,7 @@ import {openMyQR} from './my-qr.js';
 const app=$('#app');
 // ТЗ 25.12.2026: кабинет тренера — по утвержденному макету (html.mk), остальные роли — та же система в sol-theme.css (html.sol).
 const look=trainer=>{const c=document.documentElement.classList;c.toggle('mk',trainer);c.toggle('sol',!trainer);};look(false);
+liquidGlass();
 const ctx={session:null,config:null,trainers:[],view:'calendar'};
 let studioInfo=null,studio,calendar,bookingUI,communication,subscriptions,walletUI,cabinet,adminUI,ownerUI,polling=false,bootGeneration=0,clientUI=null;
 let lastIdentity='';try{lastIdentity=sessionStorage.getItem('sol-live-identity')||'';}catch{}

@@ -87,3 +87,50 @@ html.mk body .nothing>.sbutton{display:block;width:fit-content;margin:14px auto 
 
 /* Снимок выбранного цвета носков: не касается края и не теряет деталей */
 html.mk .artSOL img.giftPic.gift1.ownPic{height:88%;top:6%;filter:none}
+
+/* Резидентство по фото 26.12.2026: песочные часы, строки, «Мои часы» */
+html.mk .resHero{container-type:inline-size;position:relative;aspect-ratio:1098/614;margin:-8px 0 20px}
+html.mk .resGlass{position:absolute;left:-2.914%;top:0;width:105.829%;aspect-ratio:1162/672;pointer-events:none}html.mk .resGlass canvas{position:absolute;inset:0;width:100%;height:100%}
+html.mk .resHeroText{position:absolute;left:7.1%;top:48.9%;bottom:2.2%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#650014}
+html.mk body .resHeroText small{font:500 2.8cqw/1.3 SolManrope,Arial;letter-spacing:.065em;text-transform:uppercase;color:#650014}
+html.mk body .resHeroText strong{font:400 7.1cqw/1.25 P,FebPlayfair,Georgia,serif;letter-spacing:.01em;color:#32272a;margin:1.7cqw 0 1.7cqw;white-space:nowrap}
+html.mk body .resHeroText strong.is-long{font-size:6.3cqw}
+html.mk body .resHeroText span{font:500 3.45cqw/1.3 SolManrope,Arial;color:#650014}
+html.mk .rs-cabinet .answerSOL.resRules,html.mk .rs-cabinet .answerSOL.resPast{padding:0 3px 19px}
+html.mk .rs-cabinet .answerSOL>p{font:400 13px/1.7 SolManrope,Arial;color:#5d5857;margin:0}
+html.mk .rs-cabinet .resPast .foldSOL small{margin-top:3px}
+html.mk body .rs-cabinet .resCard{padding:20px 21px 0;margin:0 0 15px;border-radius:25px;background:linear-gradient(118deg,#fff 30%,#fffc 62%,#efe7e7 100%),#fff;background:radial-gradient(ellipse 62% 58% at 100% 12%,#f1e9e9,#f1e9e900),linear-gradient(135deg,#fff,#fbfaf8)}
+html.mk .rs-cabinet .resWhen{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
+html.mk body .rs-cabinet .resWhen h3{margin:0;font:450 15.2px/1.4 SolManrope,Arial;letter-spacing:0;color:#2f292b}
+html.mk body .rs-cabinet .resWhen strong{flex:none;margin:0;padding:7px 13px;border-radius:18px;font:400 13px/20px SolManrope,Arial;letter-spacing:0;color:#650014;white-space:nowrap;background:linear-gradient(150deg,#fff,#faf7f7);box-shadow:inset 0 0 0 1px #fff,0 3px 8px #53273417}
+html.mk body .rs-cabinet .resHall{margin:14px 0 0;font:400 13px/1.5 SolManrope,Arial;color:#65575a}
+html.mk body .rs-cabinet .resState{margin:18px 0 0;padding:17px 0;border-top:1px solid #65001418}
+html.mk body .rs-cabinet .resState p{display:flex;align-items:flex-start;gap:11px;margin:0;font:400 14px/22px SolManrope,Arial;color:#655f60}
+html.mk body .rs-cabinet .resState p+p{margin-top:14px}
+html.mk body .rs-cabinet .resState .solIcon{flex:none;width:21px;height:22px;fill:none;stroke:url(#rubyInk);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px .4px #fff) drop-shadow(0 1.4px 1px #58031035)}
+html.mk .rs-cabinet .resCount{display:flex;justify-content:space-between;gap:12px;font:400 14px/1.5 SolManrope,Arial;color:#655f60}html.mk .rs-cabinet .resCount b{font-weight:500;color:#650014}
+html.mk .rs-cabinet .resState progress{margin:11px 0 16px}
+html.mk body .practiceSOL .resCard .resState :is(.cta,.sbutton){margin:16px 0 0}
+html.mk body .rs-cabinet .resCard>.rs-reg{padding:0;margin:0;border-top:1px solid #65001418}
+html.mk body .rs-cabinet .resCard>.rs-reg>summary{min-height:56px;padding:0;font:450 14px/1.4 SolManrope,Arial;color:#2f292b}
+html.mk body .rs-cabinet .resAbout{padding:20px 21px}html.mk body .rs-cabinet .resAbout h3{margin:0 0 9px}html.mk body .rs-cabinet .resAbout .sbutton{margin-bottom:0}
+html.mk .flow:has(.resHero) .rh h1{font-size:28px}
+html.mk .points .faqSOL details[open] summary .mini svg:last-child{transform:none!important}
+html.mk body .points .faqSOL .rayGuide h3:first-child{margin-top:4px}
+html.mk body .rs-cabinet .resPast .practiceSOL .foldSOL{border-top:0}html.mk body .rs-cabinet .resPast .practiceSOL .foldSOL+.foldSOL{border-top:1px solid #65001414}
+html.mk body .rs-cabinet .answerSOL :is(.rayGuide,.practiceSOL,.practiceSOL div){display:block}html.mk .rs-cabinet .answerSOL .practiceSOL,html.mk .rs-cabinet .answerSOL .practiceSOL .foldSOL>div{padding:0}
+html.mk main .rs-cabinet .mybook .bfilter :is(button,a){min-height:44px}
+
+/* Блокнот «Как работает резидентство» и история часа по месяцам (ТЗ 26.12.2026). */
+html.mk .points .faqSOL .mini.paperBook{position:relative;width:22px;height:22px;perspective:45px;transform:none!important}
+html.mk .points .faqSOL .mini.paperBook svg{position:absolute;inset:0;width:22px;height:22px;margin:0;transform:none!important;transition:none;stroke-width:1.45;stroke:#73192e;fill:#fffafa}
+html.mk .points .faqSOL .mini.paperBook .leaf{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .54s cubic-bezier(.36,.04,.22,1)}
+html.mk .points .faqSOL .mini.paperBook .leaf svg{fill:#fff4f3;filter:drop-shadow(0 1px 1px #740e2226)}
+html.mk .points .faqSOL details[open] .paperBook .leaf{transform:rotateY(-180deg)}
+@media(prefers-reduced-motion:reduce){html.mk .points .faqSOL .mini.paperBook .leaf{transition:none}}
+html.mk .rs-cabinet .resCard>.foldSOL{padding:0;margin:0;border-top:1px solid #65001418}
+html.mk body .rs-cabinet .resCard>.foldSOL>summary{min-height:56px;padding:0;font:450 14px/1.4 SolManrope,Arial;color:#2f292b}
+html.mk body .rs-cabinet .resCard>.foldSOL>div{padding:0 0 18px;font:400 13px/1.7 SolManrope,Arial;color:#655f60}
+html.mk body .rs-cabinet .resCard>.foldSOL p{margin:0;font:inherit;color:inherit}
+html.mk .rs-cabinet .resMonths{list-style:none;margin:0;padding:0}html.mk .rs-cabinet .resMonths li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}html.mk .rs-cabinet .resMonths b{font-weight:500;color:#650014}
+html.mk .rs-cabinet .faqSOL details[open] details:not([open])>summary svg:last-child{transform:rotate(90deg)!important}

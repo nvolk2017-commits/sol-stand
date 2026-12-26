@@ -1,0 +1,15 @@
+/* Жидкое стекло: толщина и свет кромки. Оптика — vendor/liquid-glass.min.js, список деталей — glass.js */
+html.glass [data-glass]{--glass-tint:transparent;--glass-tone:light;--glass-bezel:17;--glass-depth:46;--glass-gap:14;--glass-blur:.4;--glass-rainbow:3;--glass-saturate:1.15;--glass-light:-40;--glass-shine:.95;--glass-side:.45;--glass-back:1;--glass-glow:.5;--glass-rim:1.4;--glass-shade:.1}
+/* Собственное размытие под линзой не нужно: внутри него линзе нечего преломлять */
+html.glass body .lg-host.lg-host.lg-host{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.glass :is(main>nav,.app-header nav).lg-host{--glass-tint:#fbfaf7a8;--glass-blur:2.2;--glass-contrast:.72;--glass-bright:1.12;--glass-bezel:20;--glass-depth:54;background:none!important}
+/* Молочная основа светлых карточек: линза гнет узор карточки, а не темноту под ней */
+html.glass body :is(.rent,.goodSOL,.icebox,.gift,.solBox,.home-card,.kpi,.session-card,.lc-item,.card,.bfilter,.segmented,.tabs,.seg,.settings-tabs,.pp-switch).lg-host.lg-host.lg-host{background-color:#f9f9f7!important}
+/* Толстая грань: свет входит в левый верхний угол и выходит в правом нижнем, как на карточке с балансом */
+html.glass .lg-pane::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:5px;pointer-events:none;
+ background:radial-gradient(74px 54px at 0 0,#fff 12%,#fff0),radial-gradient(96px 66px at 100% 100%,#fff 4%,#e3b4bd8c 38%,#e3b4bd00),radial-gradient(70px 50px at 100% 0,#c9d6e38c,#c9d6e300),radial-gradient(70px 50px at 0 100%,#dccdd18c,#dccdd100),linear-gradient(180deg,#ffffffd9,#e6e1e140 45%,#d3cccd59);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.glass :is(.pass,.vipGlass,.finGlass,.solTint,.cta,.primary,.shift-cta,.lc-buy).lg-host>.lg-pane::after{opacity:.38}
+html.glass :is(.round,.arr,.roundGlass,.header-bell,.back-btn,.close-btn,.icon-button,.morepass,.tag,.profileEye,.sbutton,.secondary).lg-host>.lg-pane::after,html.glass header .pair .lg-pane::after{padding:3px}
+/* Safari и Firefox не умеют гнуть живую страницу под деталью: у карточек остается чистая поверхность и грань, у меню — копия страницы */
+html.glass-copy :is(.rent,.pass,.gift,.goodSOL,.vipGlass,.finGlass,.solBox,.icebox,.card,.home-card,.kpi,.session-card,.lc-item,.cta,.primary,.shift-cta,.lc-buy,.bfilter,.segmented,.tabs,.seg,.settings-tabs,.pp-switch).lg-host>.lg-pane>.lg-view{display:none}
